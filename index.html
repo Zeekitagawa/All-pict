@@ -24,15 +24,15 @@ header p{font-size:12px;color:#aaa}
 .btn{width:100%;margin-top:8px;padding:9px;background:#fe2c55;border:none;color:#fff;border-radius:8px;font-weight:bold;cursor:pointer}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.95);display:none;align-items:center;justify-content:center;z-index:99;padding:15px}
 #modalBox{width:100%;max-width:500px;background:#111;border-radius:15px;overflow:hidden}
-#modalBox iframe{width:100%;height:280px;border:none}
+#modalBox video{width:100%;max-height:400px;background:#000}
 #modalBox .m{padding:15px}
 #close{float:right;background:#333;color:#fff;border:none;padding:8px 12px;border-radius:50%;cursor:pointer}
 footer{position:fixed;bottom:0;left:0;right:0;background:#000;text-align:center;padding:12px;font-size:12px;color:#888;border-top:1px solid #222}
 </style>
 </head>
 <body>
-<header><h1>ANIME<span>-TOK</span></h1><p>Scroll • Tonton • Ketagihan 🔥</p></header>
-<input id="search" placeholder="🔍 Cari anime... contoh: Naruto" oninput="filter()">
+<header><h1>ANIME<span>-TOK</span></h1><p>Video ORI buatan Zee 🔥</p></header>
+<input id="search" placeholder="🔍 Cari video..." oninput="filter()">
 <div class="tabs">
 <button class="active" onclick="show('all',this)">Semua</button>
 <button onclick="show('action',this)">Action</button>
@@ -41,29 +41,24 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#000;text-align:center;
 </div>
 <div class="grid" id="grid"></div>
 <div id="modal"><div id="modalBox"><button id="close" onclick="closeM2()">X</button><div id="mContent"></div></div></div>
-<footer>ANIME-TOK © 2026 | Dibuat Zee 🔥</footer>
+<footer>ANIME-TOK © 2026 | Video ORI Zee 🔥</footer>
 <script>
 const data=[
-{t:"Naruto",g:"Action",c:"action",r:"9.1",e:"🍥",bg:"linear-gradient(135deg,#ff9a00,#ff2c55)",yt:"https://www.youtube.com/embed/-G9BqkgZXRA",d:"Ninja bocah nakal yang pengen jadi Hokage!"},
-{t:"One Piece",g:"Action",c:"action",r:"9.3",e:"🏴‍☠️",bg:"linear-gradient(135deg,#00c6ff,#0072ff)",yt:"https://www.youtube.com/embed/S8_YwFLCh4U",d:"Luffy dan kru Topi Jerami cari One Piece!"},
-{t:"Jujutsu Kaisen",g:"Action",c:"action",r:"9.0",e:"👊",bg:"linear-gradient(135deg,#7b00ff,#ff00a8)",yt:"https://www.youtube.com/embed/pkKu9hLT-t8",d:"Yuji makan jari Sukuna, jadi penyihir jujutsu!"},
-{t:"Demon Slayer",g:"Action",c:"action",r:"9.2",e:"⚔️",bg:"linear-gradient(135deg,#00ff88,#00b894)",yt:"https://www.youtube.com/embed/VQGCKyvzIM4",d:"Tanjiro lawan iblis demi adiknya Nezuko!"},
-{t:"Your Name",g:"Romance",c:"romance",r:"9.4",e:"💫",bg:"linear-gradient(135deg,#ff6b9d,#ffa8c5)",yt:"https://www.youtube.com/embed/xU47nhruN-Q",d:"Dua orang tukar tubuh, kisah cinta paling sedih!"},
-{t:"Kimi ni Todoke",g:"Romance",c:"romance",r:"8.9",e:"🌸",bg:"linear-gradient(135deg,#ff9de2,#ff5e8a)",yt:"https://www.youtube.com/embed/5R2Kx5C0QkA",d:"Cewek dikira Sadako, ketemu cowok baik!"},
-{t:"Spy x Family",g:"Comedy",c:"comedy",r:"9.0",e:"🕵️",bg:"linear-gradient(135deg,#ffe600,#ff8a00)",yt:"https://www.youtube.com/embed/Cb_5XhZ9L8E",d:"Mata-mata + pembunuh + anak esper = keluarga kocak!"},
-{t:"Gintama",g:"Comedy",c:"comedy",r:"9.5",e:"😂",bg:"linear-gradient(135deg,#a8ff00,#00ffcc)",yt:"https://www.youtube.com/embed/Yv8B2L8I5Jk",d:"Samurai nganggur paling lucu sepanjang masa!"},
+{t:"Video Gue 1",g:"Action",c:"action",r:"9.1",e:"🍥",bg:"linear-gradient(135deg,#ff9a00,#ff2c55)",vid:"video1.mp4",d:"Ini video pertama buatan gue!"},
+{t:"Video Gue 2",g:"Comedy",c:"comedy",r:"9.0",e:"😂",bg:"linear-gradient(135deg,#ffe600,#ff8a00)",vid:"video2.mp4",d:"Video kedua, paling lucu!"},
+{t:"Video Gue 3",g:"Romance",c:"romance",r:"9.4",e:"💫",bg:"linear-gradient(135deg,#ff6b9d,#ffa8c5)",vid:"video3.mp4",d:"Video ketiga, yang ini sedih!"},
 ];
 let cur='all';
 function render(list){
 document.getElementById('grid').innerHTML=list.map((a,i)=>{
 let idx=data.indexOf(a);
-return '<div class="card" onclick="openM('+idx+')"><div class="poster" style="background:'+a.bg+'">'+a.e+'</div><div class="info"><h3>'+a.t+'</h3><p>'+a.g+' • ⭐ '+a.r+'</p><span class="badge">🔥 TRENDING</span><button class="btn">▶ NONTON</button></div></div>';
+return '<div class="card" onclick="openM('+idx+')"><div class="poster" style="background:'+a.bg+'">'+a.e+'</div><div class="info"><h3>'+a.t+'</h3><p>'+a.g+' • ⭐ '+a.r+'</p><span class="badge">🔥 VIDEO ORI</span><button class="btn">▶ NONTON</button></div></div>';
 }).join('');
 }
 function show(c,btn){cur=c;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');filter();}
 function filter(){let q=document.getElementById('search').value.toLowerCase();let f=data.filter(a=>(cur=='all'||a.c==cur)&&a.t.toLowerCase().includes(q));render(f);}
-function openM(i){let a=data[i];document.getElementById('mContent').innerHTML='<iframe src="'+a.yt+'" allowfullscreen></iframe><div class="m"><h2>'+a.t+' ⭐ '+a.r+'</h2><p style="color:#aaa;margin:8px 0">'+a.d+'</p><button class="btn" onclick="window.open(\'https://www.youtube.com/results?search_query='+encodeURIComponent(a.t+' episode 1 sub indo')+'\',\'_blank\')">▶ NONTON FULL DI YOUTUBE</button></div>';document.getElementById('modal').style.display='flex';}
-function closeM2(){document.getElementById('modal').style.display='none';let f=document.querySelector('iframe');if(f)f.src='';}
+function openM(i){let a=data[i];document.getElementById('mContent').innerHTML='<video src="'+a.vid+'" controls autoplay playsinline></video><div class="m"><h2>'+a.t+' ⭐ '+a.r+'</h2><p style="color:#aaa;margin:8px 0">'+a.d+'</p></div>';document.getElementById('modal').style.display='flex';}
+function closeM2(){document.getElementById('modal').style.display='none';let v=document.querySelector('video');if(v)v.pause();}
 render(data);
 </script>
 </body>
