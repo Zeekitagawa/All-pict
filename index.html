@@ -1,32 +1,45 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anime-Tok</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANIME-TOK 🔥</title>
 <style>
-body{background:#0f0f0f;color:white;font-family:sans-serif;text-align:center;padding:20px}
-h1{color:#ff2d55}
-.card{background:#1c1c1c;padding:20px;border-radius:15px;margin:15px}
-button{background:#ff2d55;color:white;border:none;padding:12px 20px;border-radius:10px;font-size:16px}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#000;color:#fff}
+header{position:sticky;top:0;z-index:10;background:#000;padding:12px;text-align:center;border-bottom:1px solid #222}
+header h1{font-size:28px;letter-spacing:2px}
+header h1 span{color:#fe2c55}
+header p{font-size:12px;color:#aaa}
+#search{width:90%;max-width:400px;margin:12px auto;display:block;padding:12px 15px;border-radius:25px;border:none;background:#222;color:#fff;font-size:15px;outline:none}
+.tabs{display:flex;justify-content:center;gap:8px;padding:0 10px 10px}
+.tabs button{padding:8px 16px;border-radius:20px;border:1px solid #333;background:#111;color:#fff;cursor:pointer}
+.tabs button.active{background:#fe2c55;border-color:#fe2c55}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;padding-bottom:80px}
+.card{background:#111;border-radius:14px;overflow:hidden;cursor:pointer}
+.card img{width:100%;height:220px;object-fit:cover;display:block}
+.card .info{padding:10px}
+.card h3{font-size:15px}
+.card p{font-size:12px;color:#aaa;margin:4px 0}
+.badge{background:#fe2c55;padding:2px 7px;border-radius:10px;font-size:11px}
+.btn{width:100%;margin-top:8px;padding:9px;background:#fe2c55;border:none;color:#fff;border-radius:8px;font-weight:bold;cursor:pointer}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.95);display:none;align-items:center;justify-content:center;z-index:99;padding:15px}
+#modalBox{width:100%;max-width:500px;background:#111;border-radius:15px;overflow:hidden}
+#modalBox iframe{width:100%;height:280px;border:none}
+#modalBox .m{padding:15px}
+#close{float:right;background:#333;color:#fff;border:none;padding:8px 12px;border-radius:50%;cursor:pointer}
+footer{position:fixed;bottom:0;left:0;right:0;background:#000;text-align:center;padding:12px;font-size:12px;color:#888;border-top:1px solid #222}
 </style>
 </head>
 <body>
-<h1>ANIME-TOK 🔥</h1>
-<p>Nonton Anime Gratis & Update Tiap Hari</p>
-<div class="card">
-<h2>One Piece</h2>
-<p>Episode Terbaru</p>
-<button>Nonton Sekarang</button>
+<header><h1>ANIME<span>-TOK</span></h1><p>Scroll • Tonton • Ketagihan 🔥</p></header>
+<input id="search" placeholder="🔍 Cari anime... contoh: Naruto" oninput="filter()">
+<div class="tabs">
+<button class="active" onclick="show('all',this)">Semua</button>
+<button onclick="show('action',this)">Action</button>
+<button onclick="show('romance',this)">Romance</button>
+<button onclick="show('comedy',this)">Comedy</button>
 </div>
-<div class="card">
-<h2>Jujutsu Kaisen</h2>
-<p>Episode Terbaru</p>
-<button>Nonton Sekarang</button>
-</div>
-<div class="card">
-<h2>Solo Leveling</h2>
-<p>Episode Terbaru</p>
-<button>Nonton Sekarang</button>
-</div>
-</body>
-</html>
+<div class="grid" id="grid"></div>
+<div id="modal" onclick="closeM(event)"><div id="modalBox"><button id="close" onclick="closeM2()">X</button><div id="mContent"></div></div></div>
+<footer>AN
