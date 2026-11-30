@@ -22,11 +22,13 @@ header p{font-size:12px;color:#aaa}
 .card p{font-size:12px;color:#aaa;margin:4px 0}
 .badge{background:#fe2c55;padding:2px 7px;border-radius:10px;font-size:11px}
 .btn{width:100%;margin-top:8px;padding:9px;background:#fe2c55;border:none;color:#fff;border-radius:8px;font-weight:bold;cursor:pointer}
+.likeBtn{width:100%;margin-top:6px;padding:8px;background:#222;border:1px solid #333;color:#fff;border-radius:8px;cursor:pointer}
+.likeBtn.liked{background:#fe2c55;border-color:#fe2c55}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.95);display:none;align-items:center;justify-content:center;z-index:99;padding:15px}
 #modalBox{width:100%;max-width:500px;background:#111;border-radius:15px;overflow:hidden}
 #modalBox video{width:100%;max-height:400px;background:#000}
 #modalBox .m{padding:15px}
-#close{float:right;background:#333;color:#fff;border:none;padding:8px 12px;border-radius:50%;cursor:pointer}
+#close{float:right;background:#333;color:#fff;border:none;padding:8px 12px;border-radius:50%;cursor:pointer;position:relative;z-index:2}
 footer{position:fixed;bottom:0;left:0;right:0;background:#000;text-align:center;padding:12px;font-size:12px;color:#888;border-top:1px solid #222}
 </style>
 </head>
@@ -44,21 +46,51 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#000;text-align:center;
 <footer>ANIME-TOK © 2026 | Video ORI Zee 🔥</footer>
 <script>
 const data=[
-{t:"Video Gue 1",g:"Action",c:"action",r:"9.1",e:"🍥",bg:"linear-gradient(135deg,#ff9a00,#ff2c55)",vid:"video1.mp4",d:"Ini video pertama buatan gue!"},
-{t:"Video Gue 2",g:"Comedy",c:"comedy",r:"9.0",e:"😂",bg:"linear-gradient(135deg,#ffe600,#ff8a00)",vid:"video2.mp4",d:"Video kedua, paling lucu!"},
-{t:"Video Gue 3",g:"Romance",c:"romance",r:"9.4",e:"💫",bg:"linear-gradient(135deg,#ff6b9d,#ffa8c5)",vid:"video3.mp4",d:"Video ketiga, yang ini sedih!"},
+{t:"Video Gue 1",g:"Action",c:"action",r:"9.1",e:"🍥",bg:"linear-gradient(135deg,#ff9a00,#ff2c55)",vid:"video1.mp4",d:"Ini video pertama buatan gue!",likes:128},
+{t:"Video Gue 2",g:"Comedy",c:"comedy",r:"9.0",e:"😂",bg:"linear-gradient(135deg,#ffe600,#ff8a00)",vid:"video2.mp4",d:"Video kedua, paling lucu!",likes:256},
+{t:"Video Gue 3",g:"Romance",c:"romance",r:"9.4",e:"💫",bg:"linear-gradient(135deg,#ff6b9d,#ffa8c5)",vid:"video3.mp4",d:"Video ketiga, yang ini sedih!",likes:342},
 ];
 let cur='all';
+let liked = new Set();
+
 function render(list){
-document.getElementById('grid').innerHTML=list.map((a,i)=>{
-let idx=data.indexOf(a);
-return '<div class="card" onclick="openM('+idx+')"><div class="poster" style="background:'+a.bg+'">'+a.e+'</div><div class="info"><h3>'+a.t+'</h3><p>'+a.g+' • ⭐ '+a.r+'</p><span class="badge">🔥 VIDEO ORI</span><button class="btn">▶ NONTON</button></div></div>';
-}).join('');
+  document.getElementById('grid').innerHTML = list.map((a)=>{
+    let idx = data.indexOf(a);
+    let isLiked = liked.has(idx) ? 'liked' : '';
+    let heart = liked.has(idx) ? '❤️' : '🤍';
+    return `<div class="card"><div class="poster" style="background:${a.bg}" onclick="openM(${idx})">${a.e}</div>
+    <div class="info"><h3 onclick="openM(${idx})">${a.t}</h3><p>${a.g} • ⭐ ${a.r}</p>
+    <span class="badge">🔥 VIDEO ORI</span>
+    <button class="btn" onclick="openM(${idx})">▶ NONTON</button>
+    <button class="likeBtn ${isLiked}" onclick="like(event,${idx},this)">${heart} ${a.likes}</button>
+    </div></div>`;
+  }).join('') || '<p style="text-align:center;padding:20px;color:#888">Gak ketemu video-nya 😭</p>';
+}
+function like(e,idx,btn){
+  e.stopPropagation();
+  if(liked.has(idx)){ liked.delete(idx); data[idx].likes--; }
+  else { liked.add(idx); data[idx].likes++; }
+  filter();
 }
 function show(c,btn){cur=c;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');filter();}
-function filter(){let q=document.getElementById('search').value.toLowerCase();let f=data.filter(a=>(cur=='all'||a.c==cur)&&a.t.toLowerCase().includes(q));render(f);}
-function openM(i){let a=data[i];document.getElementById('mContent').innerHTML='<video src="'+a.vid+'" controls autoplay playsinline></video><div class="m"><h2>'+a.t+' ⭐ '+a.r+'</h2><p style="color:#aaa;margin:8px 0">'+a.d+'</p></div>';document.getElementById('modal').style.display='flex';}
-function closeM2(){document.getElementById('modal').style.display='none';let v=document.querySelector('video');if(v)v.pause();}
+function filter(){
+  let q=document.getElementById('search').value.toLowerCase();
+  let f=data.filter(a=>(cur=='all'||a.c==cur) && (a.t.toLowerCase().includes(q) || a.g.toLowerCase().includes(q) || a.d.toLowerCase().includes(q)));
+  render(f);
+}
+function openM(i){
+  let a=data[i];
+  document.getElementById('mContent').innerHTML=`<video src="${a.vid}" controls autoplay playsinline onerror="this.style.display='none'"></video><div class="m"><h2>${a.t} ⭐ ${a.r}</h2><p style="color:#aaa;margin:8px 0">${a.d}</p><p style="color:#fe2c55">❤️ ${a.likes} likes</p><p style="font-size:12px;color:#888">Kalo video item = file ${a.vid} belum di-upload ke GitHub</p></div>`;
+  document.getElementById('modal').style.display='flex';
+}
+function closeM2(){
+  document.getElementById('modal').style.display='none';
+  let v=document.querySelector('video'); if(v) v.pause();
+}
+// klik luar modal = tutup
+document.getElementById('modal').addEventListener('click', (e)=>{
+  if(e.target.id==='modal') closeM2();
+});
 render(data);
 </script>
 </body>
