@@ -11,9 +11,10 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 .top span{color:#ff2d55}
 .feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
 .feed::-webkit-scrollbar{display:none}
-.post{height:100vh;width:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000;overflow:hidden;border-bottom:4px solid #1a1a1a}
+.post{height:100vh;width:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#111;overflow:hidden;border-bottom:4px solid #1a1a1a}
 .post::after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#ff2d55,#25F4EE);z-index:20}
-video{width:100%;height:100%;object-fit:cover;display:block}
+.video-slot{position:absolute;inset:0}
+.video-slot video{width:100%;height:100%;object-fit:cover;display:block}
 .info{position:absolute;left:14px;bottom:28px;z-index:30;right:80px;text-shadow:0 2px 8px #000}
 .info h3{font-size:18px}
 .info p{font-size:14px;opacity:.9;margin-top:5px;line-height:1.4}
@@ -31,87 +32,91 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 <div class="top">Anime<span>-Tok</span> 🔥</div>
 
 <div class="feed" id="feed">
-<div class="post"><video src="video1.mp4" autoplay muted playsinline preload="auto"></video><div class="info"><h3>@zeekitagawa</h3><p>Video 1 🔊<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>12.4K</small></div><div><div class="btn">💬</div><small>856</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
-<div class="post"><video src="video2.mp4" muted playsinline preload="auto"></video><div class="info"><h3>@zeekitagawa</h3><p>Video 2 🔥<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>8.1K</small></div><div><div class="btn">💬</div><small>421</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
-<div class="post"><video src="video3.mp4" muted playsinline preload="auto"></video><div class="info"><h3>@zeekitagawa</h3><p>Video 3 🔥<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>9.7K</small></div><div><div class="btn">💬</div><small>312</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
+  <div class="post" data-video="video1.mp4"><div class="video-slot"></div><div class="info"><h3>@zeekitagawa</h3><p>Video 1 🔊<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>12.4K</small></div><div><div class="btn">💬</div><small>856</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
+  <div class="post" data-video="video2.mp4"><div class="video-slot"></div><div class="info"><h3>@zeekitagawa</h3><p>Video 2 🔥<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>8.1K</small></div><div><div class="btn">💬</div><small>421</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
+  <div class="post" data-video="video3.mp4"><div class="video-slot"></div><div class="info"><h3>@zeekitagawa</h3><p>Video 3 🔥<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>9.7K</small></div><div><div class="btn">💬</div><small>312</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
 </div>
 
 <button class="sound off" id="soundBtn">🔇 Pencet Buat Nyala Suara</button>
 
 <script>
 const feed = document.getElementById('feed');
-const videos = document.querySelectorAll('video');
+const posts = document.querySelectorAll('.post');
 const btn = document.getElementById('soundBtn');
+
+// CUMA ADA 1 VIDEO DI SELURUH WEB - INI KUNCINYA
+const video = document.createElement('video');
+video.playsInline = true;
+video.preload = 'auto';
+video.muted = true;
+video.volume = 1;
+document.body.appendChild(video); // sementara, nanti dipindah ke post aktif
+
 let soundOn = false;
 let currentIndex = 0;
+let currentSrc = '';
 
-// Fungsi buat nyetel suara video yang aktif - DIPAKE DIMANA-MANA BIAR KONSISTEN
-function applySound(v){
-  v.muted = !soundOn;
-  v.volume = 1;
+function applySound(){
+  video.muted = !soundOn;
+  video.volume = 1;
+}
+
+function showVideo(index){
+  if(index < 0) index = 0;
+  if(index >= posts.length) index = posts.length - 1;
+  currentIndex = index;
+  const post = posts[index];
+  const slot = post.querySelector('.video-slot');
+  const src = post.dataset.video;
+
+  // Pindahin 1 video ini ke post yang aktif
+  slot.appendChild(video);
+
+  // Kalo videonya beda, ganti src-nya
+  if(currentSrc !== src){
+    currentSrc = src;
+    video.src = src;
+  }
+  applySound();
+  video.currentTime = 0;
+  video.play().catch(()=>{});
 }
 
 btn.onclick = () => {
   soundOn = !soundOn;
   btn.textContent = soundOn ? '🔊 Suara Nyala' : '🔇 Pencet Buat Nyala Suara';
   btn.classList.toggle('off', !soundOn);
-  const v = videos[currentIndex];
-  if(v){
-    applySound(v);
-    v.play().catch(()=>{});
-  }
+  applySound();
+  video.play().catch(()=>{});
 };
 
-function updateActive(){
-  let index = Math.round(feed.scrollTop / window.innerHeight);
-  if(index < 0) index = 0;
-  if(index >= videos.length) index = videos.length - 1;
-  currentIndex = index;
-  videos.forEach((v,i) => {
-    if(i === index){
-      applySound(v);
-      if(v.ended) v.currentTime = 0;
-      v.play().catch(()=>{});
-    } else {
-      v.pause();
-      v.muted = true;
-    }
+// LOOP MANUAL - TANPA ATRIBUT LOOP, JADI SUARA GAK KE-RESET
+video.addEventListener('ended', () => {
+  video.currentTime = 0;
+  applySound();
+  video.play().catch(()=>{
+    setTimeout(()=>{ applySound(); video.play().catch(()=>{}); }, 50);
   });
-}
+});
+
+// Pas video mulai main, pastiin suara bener lagi
+video.addEventListener('play', () => { applySound(); });
+
+video.addEventListener('click', () => {
+  if(video.paused) video.play().catch(()=>{});
+  else video.pause();
+});
 
 let scrollTimer;
 feed.addEventListener('scroll', () => {
   clearTimeout(scrollTimer);
-  scrollTimer = setTimeout(updateActive, 80);
+  scrollTimer = setTimeout(()=>{
+    let index = Math.round(feed.scrollTop / window.innerHeight);
+    if(index !== currentIndex) showVideo(index);
+  }, 80);
 });
 
-videos.forEach((v,i) => {
-  v.loop = false; // MATIIN LOOP BAWAAN - INI PENYEBAB SUARA HILANG
-  v.removeAttribute('loop');
-
-  // LOOP MANUAL: pas habis, balikin ke awal + PAKSA SUARA NYALA LAGI
-  v.addEventListener('ended', () => {
-    if(i !== currentIndex) return;
-    v.currentTime = 0;
-    applySound(v); // <-- ini kuncinya, suara di-set ulang
-    v.play().catch(()=>{
-      // kalo browser nolak, coba lagi 100ms kemudian
-      setTimeout(()=>{ applySound(v); v.play().catch(()=>{}); }, 100);
-    });
-  });
-
-  // JAGA-JAGA: tiap video mulai main, pastiin suaranya bener
-  v.addEventListener('play', () => {
-    if(i === currentIndex) applySound(v);
-  });
-
-  v.addEventListener('click', () => {
-    if(v.paused) v.play().catch(()=>{});
-    else v.pause();
-  });
-});
-
-updateActive();
+showVideo(0);
 </script>
 
 </body>
