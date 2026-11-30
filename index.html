@@ -7,28 +7,80 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
-.top{position:fixed;top:14px;left:0;right:0;z-index:100;text-align:center;font-weight:900;font-size:20px;text-shadow:0 2px 10px #000;pointer-events:none}
-.top span{color:#ff2d55}
-.feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
+
+/* ===== TOP BAR HITAM - YANG LU LINGKERIN ATAS ===== */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:#000;
+  display:flex;align-items:center;gap:8px;
+  padding:10px 10px 8px 10px;
+  border-bottom:1px solid #1a1a1a;
+}
+.topbar .live{font-size:18px;font-weight:900;white-space:nowrap}
+.topbar .live i{display:block;font-style:normal;font-size:9px;background:#ff2d55;color:#fff;text-align:center;border-radius:3px;padding:1px 0;margin-top:1px}
+.tabs{display:flex;gap:14px;flex:1;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.tabs::-webkit-scrollbar{display:none}
+.tabs span{font-size:16px;font-weight:700;color:#aaa;cursor:pointer;padding:2px 0}
+.tabs span.active{color:#fff;border-bottom:2px solid #fff}
+.tabs span .dot{color:#ff2d55;font-size:10px;vertical-align:top}
+.search-icon{font-size:22px;padding:0 4px}
+
+/* Search bar kedua - di bawah topbar kayak di foto lu */
+.search2{
+  position:fixed;top:48px;left:10px;right:10px;z-index:99;
+  background:rgba(255,255,255,.18);
+  backdrop-filter:blur(5px);
+  border-radius:8px;
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;font-size:14px;color:#ddd;
+}
+.search2 b{margin-left:auto;font-weight:400;color:#fff;border-left:1px solid rgba(255,255,255,.4);padding-left:10px}
+
+.feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;padding-top:0}
 .feed::-webkit-scrollbar{display:none}
-.post{height:100vh;width:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000;overflow:hidden}
+.post{height:100vh;width:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000;overflow:hidden;padding-top:48px}
 .video-slot{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center}
 .video-slot video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
-.info{position:absolute;left:14px;bottom:34px;z-index:30;right:80px;text-shadow:0 2px 8px #000}
+.info{position:absolute;left:14px;bottom:148px;z-index:30;right:80px;text-shadow:0 2px 8px #000}
 .info h3{font-size:18px}
 .info p{font-size:14px;opacity:.9;margin-top:5px;line-height:1.4}
 .info b{color:#ff2d55}
-.side{position:absolute;right:10px;bottom:110px;z-index:30;display:flex;flex-direction:column;gap:18px;align-items:center}
-.btn{width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;transition:.15s}
-.btn:active{transform:scale(.9)}
+.side{position:absolute;right:10px;bottom:215px;z-index:30;display:flex;flex-direction:column;gap:16px;align-items:center}
+.btn{width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer}
 .btn.liked{background:#ff2d55;border-color:#ff2d55}
-.avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(45deg,#ff2d55,#25F4EE);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;border:2px solid #fff}
+.avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(45deg,#ff2d55,#25F4EE);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;border:2px solid #fff;position:relative}
+.avatar .plus{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);background:#ff2d55;width:18px;height:18px;border-radius:50%;font-size:14px;display:flex;align-items:center;justify-content:center;border:2px solid #000}
 .count{font-size:11px;text-align:center;margin-top:2px;font-weight:bold;text-shadow:0 1px 5px #000}
-.progress{position:absolute;bottom:0;left:0;height:4px;background:#ff2d55;z-index:40;width:0%;transition:width .1s linear}
-.big-heart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0);font-size:90px;z-index:50;pointer-events:none;transition:.3s;filter:drop-shadow(0 0 20px #ff2d55)}
-.big-heart.show{transform:translate(-50%,-50%) scale(1.2);opacity:1}
-.pause-icon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:60px;z-index:50;pointer-events:none;opacity:0;transition:.2s;text-shadow:0 0 20px #000}
+.progress{position:absolute;bottom:112px;left:0;height:3px;background:#ff2d55;z-index:40;width:0%}
+.big-heart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0);font-size:90px;z-index:50;pointer-events:none;transition:.3s}
+.big-heart.show{transform:translate(-50%,-50%) scale(1.2)}
+.pause-icon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:60px;z-index:50;pointer-events:none;opacity:0;transition:.2s}
 .pause-icon.show{opacity:.8}
+
+/* ===== BOTTOM BAR HITAM - YANG LU LINGKERIN BAWAH ===== */
+.bottom-search{
+  position:fixed;left:0;right:0;bottom:58px;z-index:100;
+  background:#000;
+  display:flex;align-items:center;gap:8px;
+  padding:10px 12px;
+  border-top:1px solid #222;
+  font-size:14px;color:#fff;
+}
+.bottom-search span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bottom-search b{margin-left:auto;font-weight:400;font-size:18px}
+
+.bottomnav{
+  position:fixed;left:0;right:0;bottom:0;z-index:100;
+  background:#000;
+  display:flex;justify-content:space-around;align-items:center;
+  padding:6px 0 8px 0;
+  border-top:1px solid #1a1a1a;
+}
+.bottomnav .item{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#aaa;cursor:pointer}
+.bottomnav .item.active{color:#fff}
+.bottomnav .item .ic{font-size:22px}
+.bottomnav .plus-btn{background:#fff;color:#000;border-radius:8px;padding:2px 10px;font-size:20px;font-weight:900;border-left:4px solid #25F4EE;border-right:4px solid #ff2d55}
+
 #startScreen{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
 #startScreen h1{font-size:32px}
 #startScreen h1 span{color:#ff2d55}
@@ -38,9 +90,34 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 </head>
 <body>
 
-<div class="top">Anime<span>-Tok</span> 🔥</div>
+<!-- TOP HITAM -->
+<div class="topbar">
+  <div class="live">📺<i>LIVE</i></div>
+  <div class="tabs" id="tabs">
+    <span>Mengikuti<span class="dot">●</span></span>
+    <span>Teman</span>
+    <span>Mini Drama</span>
+    <span class="active">Saran</span>
+  </div>
+  <div class="search-icon">🔍</div>
+</div>
+
+<!-- SEARCH ATAS -->
+<div class="search2">🔍 Jelajahi topik yang Anda sukai <b>Cari</b></div>
 
 <div class="feed" id="feed"></div>
+
+<!-- BOTTOM HITAM 1 - SEARCH LAGU -->
+<div class="bottom-search">🔍 <span>Cari · dj kekasih yang dulu hilang full lirik</span> <b>›</b></div>
+
+<!-- BOTTOM HITAM 2 - NAVBAR -->
+<div class="bottomnav">
+  <div class="item active"><div class="ic">🏠</div>Beranda</div>
+  <div class="item"><div class="ic">▦</div>Jelajahi</div>
+  <div class="item"><div class="plus-btn">+</div></div>
+  <div class="item"><div class="ic">💬</div>Kotak Masuk</div>
+  <div class="item"><div class="ic">👤</div>Saya</div>
+</div>
 
 <div id="startScreen">
   <h1>Anime<span>-Tok</span> 🔥</h1>
@@ -53,138 +130,60 @@ const feed = document.getElementById('feed');
 const startScreen = document.getElementById('startScreen');
 const startBtn = document.getElementById('startBtn');
 
-// === DATA VIDEO - TINGGAL EDIT DISINI ===
 const videos = [
   {file:'video1.mp4', user:'@zeekitagawa', caption:'Video 1 🔊', likes:9900, comments:856},
   {file:'video2.mp4', user:'@zeekitagawa', caption:'Video 2 🔥', likes:8100, comments:421},
   {file:'video3.mp4', user:'@zeekitagawa', caption:'Video 3 🔥', likes:9700, comments:312},
   {file:'video4.mp4', user:'@zeekitagawa', caption:'Video 4 ✨', likes:12000, comments:500},
   {file:'video5.mp4', user:'@zeekitagawa', caption:'Video 5 😭', likes:7500, comments:230},
-  {file:'video6.mp4', user:'@zeekitagawa', caption:'Video 6 🔥', likes:15000, comments:900},
 ];
+function formatNum(n){ if(n>=1000) return (n/1000).toFixed(1).replace('.0','')+'K'; return n; }
 
-function formatNum(n){ if(n>=1000) return (n/1000).toFixed(1)+'K'; return n; }
-
-videos.forEach((v,i)=>{
-  const div = document.createElement('div');
-  div.className='post';
-  div.dataset.video=v.file;
-  div.innerHTML = `
+videos.forEach((v)=>{
+  const div=document.createElement('div');
+  div.className='post'; div.dataset.video=v.file;
+  div.innerHTML=`
     <div class="video-slot"></div>
-    <div class="big-heart">❤️</div>
-    <div class="pause-icon">⏸️</div>
-    <div class="progress"></div>
+    <div class="big-heart">❤️</div><div class="pause-icon">⏸️</div><div class="progress"></div>
     <div class="info"><h3>${v.user}</h3><p>${v.caption}<br><b>#anime #fyp</b></p></div>
     <div class="side">
-      <div class="avatar">Z</div>
+      <div class="avatar">Z<div class="plus">+</div></div>
       <div><div class="btn like-btn">❤️</div><div class="count like-count">${formatNum(v.likes)}</div></div>
       <div><div class="btn">💬</div><div class="count">${formatNum(v.comments)}</div></div>
-      <div><div class="btn">↗️</div><div class="count">Share</div></div>
+      <div><div class="btn">🔖</div><div class="count">7,7 rb</div></div>
+      <div><div class="btn">↗️</div><div class="count">1,5 rb</div></div>
     </div>`;
   feed.appendChild(div);
 });
 
-const posts = document.querySelectorAll('.post');
-const video = document.createElement('video');
-video.playsInline = true;
-video.preload = 'auto';
-video.muted = true;
-video.volume = 1;
-video.setAttribute('playsinline','');
-video.loop = true;
+const posts=document.querySelectorAll('.post');
+const video=document.createElement('video');
+video.playsInline=true; video.preload='auto'; video.muted=true; video.volume=1; video.setAttribute('playsinline',''); video.loop=true;
 document.body.appendChild(video);
+video.addEventListener('loadedmetadata',()=>{ const r=video.videoWidth/video.videoHeight; video.style.objectFit=r<0.8?'cover':'contain'; });
 
-video.addEventListener('loadedmetadata', () => {
-  const ratio = video.videoWidth / video.videoHeight;
-  video.style.objectFit = ratio < 0.8 ? 'cover' : 'contain';
-});
+let soundOn=false, started=false, currentIndex=0, currentSrc='';
+function applySound(){ if(soundOn){video.muted=false;video.volume=1;video.removeAttribute('muted');} else video.muted=true; }
+setInterval(()=>{ if(soundOn && video.muted){video.muted=false;video.volume=1;} },200);
+function showVideo(i){ if(i<0)i=0; if(i>=posts.length)i=posts.length-1; currentIndex=i; const p=posts[i]; p.querySelector('.video-slot').appendChild(video); const src=p.dataset.video; if(currentSrc!==src){currentSrc=src;video.src=src;video.load();} applySound(); video.currentTime=0; video.play().catch(()=>{}); }
+function startApp(){ if(started)return; started=true; soundOn=true; startScreen.style.display='none'; applySound(); video.play().then(()=>{setTimeout(applySound,50);setTimeout(applySound,200);}).catch(()=>{}); }
+startBtn.addEventListener('click',startApp); startScreen.addEventListener('click',startApp);
+video.addEventListener('timeupdate',()=>{ if(!video.duration)return; const bar=posts[currentIndex].querySelector('.progress'); if(bar) bar.style.width=(video.currentTime/video.duration*100)+'%'; });
 
-let soundOn = false, started = false, currentIndex = 0, currentSrc = '';
+// Tabs atas bisa dipencet
+document.querySelectorAll('#tabs span').forEach(t=>{ t.addEventListener('click',()=>{ document.querySelectorAll('#tabs span').forEach(x=>x.classList.remove('active')); t.classList.add('active'); }); });
+// Nav bawah bisa dipencet
+document.querySelectorAll('.bottomnav .item').forEach(t=>{ t.addEventListener('click',()=>{ document.querySelectorAll('.bottomnav .item').forEach(x=>x.classList.remove('active')); t.classList.add('active'); }); });
 
-function applySound(){
-  if(soundOn){ video.muted=false; video.volume=1; video.removeAttribute('muted'); }
-  else video.muted=true;
-}
-setInterval(()=>{ if(soundOn && video.muted){ video.muted=false; video.volume=1; } },200);
-
-function showVideo(index){
-  if(index<0) index=0;
-  if(index>=posts.length) index=posts.length-1;
-  currentIndex=index;
-  const post=posts[index];
-  const slot=post.querySelector('.video-slot');
-  const src=post.dataset.video;
-  slot.appendChild(video);
-  if(currentSrc!==src){ currentSrc=src; video.src=src; video.load(); }
-  applySound();
-  video.currentTime=0;
-  video.play().catch(()=>{});
-}
-
-function startApp(){
-  if(started) return;
-  started=true; soundOn=true;
-  startScreen.style.display='none';
-  applySound();
-  video.play().then(()=>{ setTimeout(applySound,50); setTimeout(applySound,200); }).catch(()=>{});
-}
-startBtn.addEventListener('click', startApp);
-startScreen.addEventListener('click', startApp);
-
-// Progress bar
-video.addEventListener('timeupdate', ()=>{
-  if(!video.duration) return;
-  const post=posts[currentIndex];
-  const bar=post.querySelector('.progress');
-  if(bar) bar.style.width = (video.currentTime/video.duration*100)+'%';
-});
-
-// Like + Double tap
 let lastTap=0;
 posts.forEach((post)=>{
-  const likeBtn=post.querySelector('.like-btn');
-  const likeCount=post.querySelector('.like-count');
-  const bigHeart=post.querySelector('.big-heart');
-  const pauseIcon=post.querySelector('.pause-icon');
-  let liked=false;
-  let baseLikes = parseInt(likeCount.textContent.replace('K',''))*1000 || 0;
-
-  function doLike(){
-    if(!liked){ liked=true; likeBtn.classList.add('liked'); likeCount.textContent=formatNum(baseLikes+1); }
-  }
-  likeBtn.addEventListener('click', (e)=>{
-    e.stopPropagation();
-    if(liked){ liked=false; likeBtn.classList.remove('liked'); likeCount.textContent=formatNum(baseLikes); }
-    else doLike();
-  });
-
-  post.addEventListener('click', ()=>{
-    const now=Date.now();
-    if(now-lastTap<300){
-      doLike();
-      bigHeart.classList.add('show');
-      setTimeout(()=>bigHeart.classList.remove('show'),600);
-    } else {
-      setTimeout(()=>{
-        if(Date.now()-lastTap>=300){
-          if(video.paused){ video.play(); pauseIcon.classList.remove('show'); }
-          else { video.pause(); pauseIcon.classList.add('show'); setTimeout(()=>pauseIcon.classList.remove('show'),600); }
-        }
-      },300);
-    }
-    lastTap=now;
-  });
+  const likeBtn=post.querySelector('.like-btn'); const likeCount=post.querySelector('.like-count'); const bigHeart=post.querySelector('.big-heart'); const pauseIcon=post.querySelector('.pause-icon');
+  let liked=false; let base=parseFloat(likeCount.textContent)*1000;
+  function doLike(){ if(!liked){liked=true;likeBtn.classList.add('liked');likeCount.textContent=formatNum(base+1);} }
+  likeBtn.addEventListener('click',(e)=>{e.stopPropagation(); if(liked){liked=false;likeBtn.classList.remove('liked');likeCount.textContent=formatNum(base);} else doLike();});
+  post.addEventListener('click',()=>{ const now=Date.now(); if(now-lastTap<300){ doLike(); bigHeart.classList.add('show'); setTimeout(()=>bigHeart.classList.remove('show'),600); } else { setTimeout(()=>{ if(Date.now()-lastTap>=300){ if(video.paused){video.play();pauseIcon.classList.remove('show');} else {video.pause();pauseIcon.classList.add('show');setTimeout(()=>pauseIcon.classList.remove('show'),600);} } },300); } lastTap=now; });
 });
-
-let scrollTimer;
-feed.addEventListener('scroll', () => {
-  clearTimeout(scrollTimer);
-  scrollTimer=setTimeout(()=>{
-    let index=Math.round(feed.scrollTop/window.innerHeight);
-    if(index!==currentIndex) showVideo(index);
-  },80);
-});
-
+let scrollTimer; feed.addEventListener('scroll',()=>{ clearTimeout(scrollTimer); scrollTimer=setTimeout(()=>{ let idx=Math.round(feed.scrollTop/window.innerHeight); if(idx!==currentIndex) showVideo(idx); },80); });
 showVideo(0);
 </script>
 </body>
