@@ -31,9 +31,9 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 <div class="top">Anime<span>-Tok</span> 🔥</div>
 
 <div class="feed" id="feed">
-<div class="post"><video src="video1.mp4" autoplay muted loop playsinline preload="auto"></video><div class="info"><h3>@zeekitagawa</h3><p>Video 1 🔊<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>12.4K</small></div><div><div class="btn">💬</div><small>856</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
-<div class="post"><video src="video2.mp4" muted loop playsinline preload="auto"></video><div class="info"><h3>@zeekitagawa</h3><p>Video 2 🔥<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>8.1K</small></div><div><div class="btn">💬</div><small>421</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
-<div class="post"><video src="video3.mp4" muted loop playsinline preload="auto"></video><div class="info"><h3>@zeekitagawa</h3><p>Video 3 🔥<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>9.7K</small></div><div><div class="btn">💬</div><small>312</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
+<div class="post"><video src="video1.mp4" autoplay muted playsinline preload="auto"></video><div class="info"><h3>@zeekitagawa</h3><p>Video 1 🔊<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>12.4K</small></div><div><div class="btn">💬</div><small>856</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
+<div class="post"><video src="video2.mp4" muted playsinline preload="auto"></video><div class="info"><h3>@zeekitagawa</h3><p>Video 2 🔥<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>8.1K</small></div><div><div class="btn">💬</div><small>421</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
+<div class="post"><video src="video3.mp4" muted playsinline preload="auto"></video><div class="info"><h3>@zeekitagawa</h3><p>Video 3 🔥<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>9.7K</small></div><div><div class="btn">💬</div><small>312</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
 </div>
 
 <button class="sound off" id="soundBtn">🔇 Pencet Buat Nyala Suara</button>
@@ -45,14 +45,21 @@ const btn = document.getElementById('soundBtn');
 let soundOn = false;
 let currentIndex = 0;
 
+// Fungsi buat nyetel suara video yang aktif - DIPAKE DIMANA-MANA BIAR KONSISTEN
+function applySound(v){
+  v.muted = !soundOn;
+  v.volume = 1;
+}
+
 btn.onclick = () => {
   soundOn = !soundOn;
   btn.textContent = soundOn ? '🔊 Suara Nyala' : '🔇 Pencet Buat Nyala Suara';
   btn.classList.toggle('off', !soundOn);
-  videos.forEach((v,i) => {
-    v.muted = !soundOn;
-    if(i === currentIndex) v.play().catch(()=>{});
-  });
+  const v = videos[currentIndex];
+  if(v){
+    applySound(v);
+    v.play().catch(()=>{});
+  }
 };
 
 function updateActive(){
@@ -62,11 +69,8 @@ function updateActive(){
   currentIndex = index;
   videos.forEach((v,i) => {
     if(i === index){
-      v.muted = !soundOn;
-      // FIX LOOP: kalo video udah di ujung, balikin ke awal dulu baru play
-      if(v.ended || v.currentTime >= v.duration - 0.2){
-        v.currentTime = 0;
-      }
+      applySound(v);
+      if(v.ended) v.currentTime = 0;
       v.play().catch(()=>{});
     } else {
       v.pause();
@@ -81,21 +85,26 @@ feed.addEventListener('scroll', () => {
   scrollTimer = setTimeout(updateActive, 80);
 });
 
-// FIX UTAMA: kalo video habis, paksa muter lagi dari awal
 videos.forEach((v,i) => {
-  v.loop = true;
+  v.loop = false; // MATIIN LOOP BAWAAN - INI PENYEBAB SUARA HILANG
+  v.removeAttribute('loop');
+
+  // LOOP MANUAL: pas habis, balikin ke awal + PAKSA SUARA NYALA LAGI
   v.addEventListener('ended', () => {
+    if(i !== currentIndex) return;
     v.currentTime = 0;
-    // cuma muter lagi kalo dia yang lagi ditonton
-    if(i === currentIndex) v.play().catch(()=>{});
+    applySound(v); // <-- ini kuncinya, suara di-set ulang
+    v.play().catch(()=>{
+      // kalo browser nolak, coba lagi 100ms kemudian
+      setTimeout(()=>{ applySound(v); v.play().catch(()=>{}); }, 100);
+    });
   });
-  // kalo video macet di detik terakhir, paksa jalan
-  v.addEventListener('timeupdate', () => {
-    if(v.duration && v.currentTime >= v.duration - 0.1 && i === currentIndex){
-      v.currentTime = 0;
-      v.play().catch(()=>{});
-    }
+
+  // JAGA-JAGA: tiap video mulai main, pastiin suaranya bener
+  v.addEventListener('play', () => {
+    if(i === currentIndex) applySound(v);
   });
+
   v.addEventListener('click', () => {
     if(v.paused) v.play().catch(()=>{});
     else v.pause();
