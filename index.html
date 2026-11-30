@@ -25,11 +25,13 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 .avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(45deg,#ff2d55,#25F4EE);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;border:2px solid #fff}
 .sound{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:100;background:#ff2d55;color:#fff;border:none;padding:11px 20px;border-radius:999px;font-weight:bold;font-size:14px;white-space:nowrap}
 .sound.off{background:#333}
+.debug{position:fixed;top:14px;right:14px;z-index:100;background:rgba(0,0,0,.7);padding:6px 10px;border-radius:8px;font-size:11px}
 </style>
 </head>
 <body>
 
 <div class="top">Anime<span>-Tok</span> 🔥</div>
+<div class="debug" id="debug">muted: ?</div>
 
 <div class="feed" id="feed">
   <div class="post" data-video="video1.mp4"><div class="video-slot"></div><div class="info"><h3>@zeekitagawa</h3><p>Video 1 🔊<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>12.4K</small></div><div><div class="btn">💬</div><small>856</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
@@ -43,23 +45,42 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 const feed = document.getElementById('feed');
 const posts = document.querySelectorAll('.post');
 const btn = document.getElementById('soundBtn');
+const debug = document.getElementById('debug');
 
-// CUMA ADA 1 VIDEO DI SELURUH WEB - INI KUNCINYA
 const video = document.createElement('video');
 video.playsInline = true;
 video.preload = 'auto';
 video.muted = true;
 video.volume = 1;
-document.body.appendChild(video); // sementara, nanti dipindah ke post aktif
+video.setAttribute('playsinline','');
+video.setAttribute('webkit-playsinline','');
+document.body.appendChild(video);
 
 let soundOn = false;
 let currentIndex = 0;
 let currentSrc = '';
 
 function applySound(){
-  video.muted = !soundOn;
-  video.volume = 1;
+  // HAPUS atribut muted-nya juga, jangan cuma property-nya
+  if(soundOn){
+    video.removeAttribute('muted');
+    video.muted = false;
+    video.volume = 1;
+  } else {
+    video.muted = true;
+    video.volume = 1;
+  }
 }
+
+// SATPAM SUARA: cek tiap 200ms, kalo ke-mute sendiri langsung benerin
+setInterval(()=>{
+  if(soundOn && video.muted){
+    video.muted = false;
+    video.removeAttribute('muted');
+    video.volume = 1;
+  }
+  if(debug) debug.textContent = `muted: ${video.muted} | vol: ${video.volume} | time: ${video.currentTime.toFixed(1)}`;
+}, 200);
 
 function showVideo(index){
   if(index < 0) index = 0;
@@ -68,14 +89,11 @@ function showVideo(index){
   const post = posts[index];
   const slot = post.querySelector('.video-slot');
   const src = post.dataset.video;
-
-  // Pindahin 1 video ini ke post yang aktif
   slot.appendChild(video);
-
-  // Kalo videonya beda, ganti src-nya
   if(currentSrc !== src){
     currentSrc = src;
     video.src = src;
+    video.load();
   }
   applySound();
   video.currentTime = 0;
@@ -87,20 +105,31 @@ btn.onclick = () => {
   btn.textContent = soundOn ? '🔊 Suara Nyala' : '🔇 Pencet Buat Nyala Suara';
   btn.classList.toggle('off', !soundOn);
   applySound();
-  video.play().catch(()=>{});
+  // Jeda dikit biar Chrome ngerti kita beneran mau nyalain suara
+  setTimeout(()=>{ applySound(); video.play().catch(()=>{}); }, 50);
 };
 
-// LOOP MANUAL - TANPA ATRIBUT LOOP, JADI SUARA GAK KE-RESET
+// LOOP PALING KASAR: bukan currentTime = 0, tapi LOAD ULANG FILE-NYA
 video.addEventListener('ended', () => {
-  video.currentTime = 0;
+  console.log('video habis, reload...');
+  video.pause();
+  video.src = currentSrc;
+  video.load();
   applySound();
-  video.play().catch(()=>{
-    setTimeout(()=>{ applySound(); video.play().catch(()=>{}); }, 50);
+  video.play().then(()=>{
+    setTimeout(applySound, 50);
+    setTimeout(applySound, 200);
+  }).catch(()=>{
+    setTimeout(()=>{ applySound(); video.play().catch(()=>{}); }, 100);
   });
 });
 
-// Pas video mulai main, pastiin suara bener lagi
-video.addEventListener('play', () => { applySound(); });
+// Tiap detik pertama video, paksa suara nyala
+video.addEventListener('timeupdate', () => {
+  if(soundOn && video.currentTime < 1 && video.muted){
+    applySound();
+  }
+});
 
 video.addEventListener('click', () => {
   if(video.paused) video.play().catch(()=>{});
