@@ -8,13 +8,14 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 
-/* ===== TOP BAR HITAM - YANG LU LINGKERIN ATAS ===== */
+/* ===== PEMBATAS HITAM ATAS - BUKAN NIMPA, TAPI BENERAN PEMBATAS ===== */
 .topbar{
   position:fixed;top:0;left:0;right:0;z-index:100;
-  background:#000;
+  height:48px;
+  background:#000; /* HITAM PEKAT */
   display:flex;align-items:center;gap:8px;
-  padding:10px 10px 8px 10px;
-  border-bottom:1px solid #1a1a1a;
+  padding:0 10px;
+  border-bottom:2px solid #111; /* GARIS PEMBATAS */
 }
 .topbar .live{font-size:18px;font-weight:900;white-space:nowrap}
 .topbar .live i{display:block;font-style:normal;font-size:9px;background:#ff2d55;color:#fff;text-align:center;border-radius:3px;padding:1px 0;margin-top:1px}
@@ -22,30 +23,42 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 .tabs::-webkit-scrollbar{display:none}
 .tabs span{font-size:16px;font-weight:700;color:#aaa;cursor:pointer;padding:2px 0}
 .tabs span.active{color:#fff;border-bottom:2px solid #fff}
-.tabs span .dot{color:#ff2d55;font-size:10px;vertical-align:top}
-.search-icon{font-size:22px;padding:0 4px}
+.search-icon{font-size:22px}
 
-/* Search bar kedua - di bawah topbar kayak di foto lu */
-.search2{
-  position:fixed;top:48px;left:10px;right:10px;z-index:99;
-  background:rgba(255,255,255,.18);
-  backdrop-filter:blur(5px);
-  border-radius:8px;
-  display:flex;align-items:center;gap:8px;
-  padding:8px 10px;font-size:14px;color:#ddd;
-}
-.search2 b{margin-left:auto;font-weight:400;color:#fff;border-left:1px solid rgba(255,255,255,.4);padding-left:10px}
-
-.feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;padding-top:0}
+/* ===== FEED - VIDEO DI TENGAH, DIAPIT HITAM ATAS BAWAH ===== */
+.feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
 .feed::-webkit-scrollbar{display:none}
-.post{height:100vh;width:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000;overflow:hidden;padding-top:48px}
-.video-slot{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center}
-.video-slot video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
-.info{position:absolute;left:14px;bottom:148px;z-index:30;right:80px;text-shadow:0 2px 8px #000}
+
+/* INI KUNCINYA, JIR: post tetap 100vh, tapi video-slot nya dikasih jarak atas & bawah */
+.post{
+  height:100vh;width:100%;
+  scroll-snap-align:start;scroll-snap-stop:always;
+  position:relative;background:#000;overflow:hidden;
+  /* GARIS HITAM PEMBATAS ANTAR VIDEO - BIAR KELIATAN KEPISAH */
+  border-bottom:8px solid #000;
+}
+
+/* VIDEO SLOT - SEKARANG GAK FULL LAYAR, DIKASIH RUANG HITAM ATAS BAWAH */
+.video-slot{
+  position:absolute;
+  left:0;right:0;
+  top:48px; /* DI BAWAH TOPBAR - JADI GAK KEPOTONG ATAS */
+  bottom:112px; /* DI ATAS BOTTOM BAR - JADI GAK KEPOTONG BAWAH */
+  background:#000;
+  display:flex;align-items:center;justify-content:center;
+}
+.video-slot video{
+  width:100%;height:100%;
+  object-fit:contain; /* INI BIAR 9:16 GAK KEPOTONG, UTUH */
+  display:block;background:#000;
+}
+
+/* INFO & TOMBOL - DI DALAM AREA VIDEO, BUKAN DI BAR HITAM */
+.info{position:absolute;left:14px;bottom:125px;z-index:30;right:80px;text-shadow:0 2px 8px #000}
 .info h3{font-size:18px}
 .info p{font-size:14px;opacity:.9;margin-top:5px;line-height:1.4}
 .info b{color:#ff2d55}
-.side{position:absolute;right:10px;bottom:215px;z-index:30;display:flex;flex-direction:column;gap:16px;align-items:center}
+.side{position:absolute;right:10px;bottom:200px;z-index:30;display:flex;flex-direction:column;gap:16px;align-items:center}
 .btn{width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer}
 .btn.liked{background:#ff2d55;border-color:#ff2d55}
 .avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(45deg,#ff2d55,#25F4EE);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;border:2px solid #fff;position:relative}
@@ -57,26 +70,28 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 .pause-icon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:60px;z-index:50;pointer-events:none;opacity:0;transition:.2s}
 .pause-icon.show{opacity:.8}
 
-/* ===== BOTTOM BAR HITAM - YANG LU LINGKERIN BAWAH ===== */
+/* ===== PEMBATAS HITAM BAWAH - 2 LAPIS, BUKAN NIMPA ===== */
 .bottom-search{
-  position:fixed;left:0;right:0;bottom:58px;z-index:100;
-  background:#000;
+  position:fixed;left:0;right:0;bottom:54px;z-index:100;
+  height:58px;
+  background:#000; /* HITAM PEKAT */
   display:flex;align-items:center;gap:8px;
-  padding:10px 12px;
-  border-top:1px solid #222;
+  padding:0 12px;
+  border-top:2px solid #111; /* GARIS PEMBATAS */
+  border-bottom:1px solid #111;
   font-size:14px;color:#fff;
 }
 .bottom-search span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bottom-search b{margin-left:auto;font-weight:400;font-size:18px}
-
 .bottomnav{
   position:fixed;left:0;right:0;bottom:0;z-index:100;
+  height:54px;
   background:#000;
   display:flex;justify-content:space-around;align-items:center;
-  padding:6px 0 8px 0;
-  border-top:1px solid #1a1a1a;
+  padding:0;
+  border-top:2px solid #111;
 }
-.bottomnav .item{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#aaa;cursor:pointer}
+.bottomnav .item{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;color:#aaa;cursor:pointer}
 .bottomnav .item.active{color:#fff}
 .bottomnav .item .ic{font-size:22px}
 .bottomnav .plus-btn{background:#fff;color:#000;border-radius:8px;padding:2px 10px;font-size:20px;font-weight:900;border-left:4px solid #25F4EE;border-right:4px solid #ff2d55}
@@ -90,11 +105,11 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 </head>
 <body>
 
-<!-- TOP HITAM -->
+<!-- PEMBATAS HITAM ATAS -->
 <div class="topbar">
   <div class="live">📺<i>LIVE</i></div>
   <div class="tabs" id="tabs">
-    <span>Mengikuti<span class="dot">●</span></span>
+    <span>Mengikuti<span style="color:#ff2d55;font-size:10px">●</span></span>
     <span>Teman</span>
     <span>Mini Drama</span>
     <span class="active">Saran</span>
@@ -102,15 +117,12 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
   <div class="search-icon">🔍</div>
 </div>
 
-<!-- SEARCH ATAS -->
-<div class="search2">🔍 Jelajahi topik yang Anda sukai <b>Cari</b></div>
-
 <div class="feed" id="feed"></div>
 
-<!-- BOTTOM HITAM 1 - SEARCH LAGU -->
+<!-- PEMBATAS HITAM BAWAH 1 -->
 <div class="bottom-search">🔍 <span>Cari · dj kekasih yang dulu hilang full lirik</span> <b>›</b></div>
 
-<!-- BOTTOM HITAM 2 - NAVBAR -->
+<!-- PEMBATAS HITAM BAWAH 2 -->
 <div class="bottomnav">
   <div class="item active"><div class="ic">🏠</div>Beranda</div>
   <div class="item"><div class="ic">▦</div>Jelajahi</div>
@@ -126,55 +138,35 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 </div>
 
 <script>
-const feed = document.getElementById('feed');
-const startScreen = document.getElementById('startScreen');
-const startBtn = document.getElementById('startBtn');
-
-const videos = [
-  {file:'video1.mp4', user:'@zeekitagawa', caption:'Video 1 🔊', likes:9900, comments:856},
-  {file:'video2.mp4', user:'@zeekitagawa', caption:'Video 2 🔥', likes:8100, comments:421},
-  {file:'video3.mp4', user:'@zeekitagawa', caption:'Video 3 🔥', likes:9700, comments:312},
-  {file:'video4.mp4', user:'@zeekitagawa', caption:'Video 4 ✨', likes:12000, comments:500},
-  {file:'video5.mp4', user:'@zeekitagawa', caption:'Video 5 😭', likes:7500, comments:230},
+const feed=document.getElementById('feed');
+const startScreen=document.getElementById('startScreen');
+const startBtn=document.getElementById('startBtn');
+const videos=[
+  {file:'video1.mp4',user:'@zeekitagawa',caption:'Video 1 🔊',likes:9900,comments:856},
+  {file:'video2.mp4',user:'@zeekitagawa',caption:'Video 2 🔥',likes:8100,comments:421},
+  {file:'video3.mp4',user:'@zeekitagawa',caption:'Video 3 🔥',likes:9700,comments:312},
 ];
 function formatNum(n){ if(n>=1000) return (n/1000).toFixed(1).replace('.0','')+'K'; return n; }
-
 videos.forEach((v)=>{
-  const div=document.createElement('div');
-  div.className='post'; div.dataset.video=v.file;
-  div.innerHTML=`
-    <div class="video-slot"></div>
-    <div class="big-heart">❤️</div><div class="pause-icon">⏸️</div><div class="progress"></div>
-    <div class="info"><h3>${v.user}</h3><p>${v.caption}<br><b>#anime #fyp</b></p></div>
-    <div class="side">
-      <div class="avatar">Z<div class="plus">+</div></div>
-      <div><div class="btn like-btn">❤️</div><div class="count like-count">${formatNum(v.likes)}</div></div>
-      <div><div class="btn">💬</div><div class="count">${formatNum(v.comments)}</div></div>
-      <div><div class="btn">🔖</div><div class="count">7,7 rb</div></div>
-      <div><div class="btn">↗️</div><div class="count">1,5 rb</div></div>
-    </div>`;
+  const div=document.createElement('div'); div.className='post'; div.dataset.video=v.file;
+  div.innerHTML=`<div class="video-slot"></div><div class="big-heart">❤️</div><div class="pause-icon">⏸️</div><div class="progress"></div><div class="info"><h3>${v.user}</h3><p>${v.caption}<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z<div class="plus">+</div></div><div><div class="btn like-btn">❤️</div><div class="count like-count">${formatNum(v.likes)}</div></div><div><div class="btn">💬</div><div class="count">${formatNum(v.comments)}</div></div><div><div class="btn">🔖</div><div class="count">7,7 rb</div></div><div><div class="btn">↗️</div><div class="count">1,5 rb</div></div></div>`;
   feed.appendChild(div);
 });
-
 const posts=document.querySelectorAll('.post');
 const video=document.createElement('video');
 video.playsInline=true; video.preload='auto'; video.muted=true; video.volume=1; video.setAttribute('playsinline',''); video.loop=true;
 document.body.appendChild(video);
-video.addEventListener('loadedmetadata',()=>{ const r=video.videoWidth/video.videoHeight; video.style.objectFit=r<0.8?'cover':'contain'; });
-
-let soundOn=false, started=false, currentIndex=0, currentSrc='';
+/* INI JUGA GUA BENERIN: SEMUA VIDEO JADI contain, JADI 9:16 GAK KEPOTONG SAMA SEKALI */
+video.addEventListener('loadedmetadata',()=>{ video.style.objectFit='contain'; });
+let soundOn=false,started=false,currentIndex=0,currentSrc='';
 function applySound(){ if(soundOn){video.muted=false;video.volume=1;video.removeAttribute('muted');} else video.muted=true; }
 setInterval(()=>{ if(soundOn && video.muted){video.muted=false;video.volume=1;} },200);
 function showVideo(i){ if(i<0)i=0; if(i>=posts.length)i=posts.length-1; currentIndex=i; const p=posts[i]; p.querySelector('.video-slot').appendChild(video); const src=p.dataset.video; if(currentSrc!==src){currentSrc=src;video.src=src;video.load();} applySound(); video.currentTime=0; video.play().catch(()=>{}); }
 function startApp(){ if(started)return; started=true; soundOn=true; startScreen.style.display='none'; applySound(); video.play().then(()=>{setTimeout(applySound,50);setTimeout(applySound,200);}).catch(()=>{}); }
 startBtn.addEventListener('click',startApp); startScreen.addEventListener('click',startApp);
 video.addEventListener('timeupdate',()=>{ if(!video.duration)return; const bar=posts[currentIndex].querySelector('.progress'); if(bar) bar.style.width=(video.currentTime/video.duration*100)+'%'; });
-
-// Tabs atas bisa dipencet
 document.querySelectorAll('#tabs span').forEach(t=>{ t.addEventListener('click',()=>{ document.querySelectorAll('#tabs span').forEach(x=>x.classList.remove('active')); t.classList.add('active'); }); });
-// Nav bawah bisa dipencet
 document.querySelectorAll('.bottomnav .item').forEach(t=>{ t.addEventListener('click',()=>{ document.querySelectorAll('.bottomnav .item').forEach(x=>x.classList.remove('active')); t.classList.add('active'); }); });
-
 let lastTap=0;
 posts.forEach((post)=>{
   const likeBtn=post.querySelector('.like-btn'); const likeCount=post.querySelector('.like-count'); const bigHeart=post.querySelector('.big-heart'); const pauseIcon=post.querySelector('.pause-icon');
