@@ -11,7 +11,8 @@ p{text-align:center;position:fixed;bottom:20px;left:0;right:0;z-index:10}
 </head>
 <body>
 <h1>Anime-Tok 🔥</h1>
-<video src="video1.mp4" controls autoplay muted loop playsinline></video>
+<video id="v" src="video1.mp4" controls autoplay muted loop playsinline></video>
+<button onclick="document.getElementById('v').muted=false;document.getElementById('v').play()" style="position:fixed;bottom:60px;left:50%;transform:translateX(-50%);z-index:20;padding:12px 20px;border-radius:20px;border:none;background:#ff2d55;color:#fff;font-weight:bold">🔊 Nyalakan Suara</button>
 <p>@zeekitagawa - Video 1</p>
 </body>
 </html>
