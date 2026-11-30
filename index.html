@@ -5,25 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Anime-Tok</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
-.top{position:fixed;top:14px;left:14px;z-index:100;font-weight:900;font-size:20px;text-shadow:0 2px 10px #000;pointer-events:none}
+.top{position:fixed;top:14px;left:0;right:0;z-index:100;text-align:center;font-weight:900;font-size:20px;text-shadow:0 2px 10px #000;pointer-events:none}
 .top span{color:#ff2d55}
 .feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
 .feed::-webkit-scrollbar{display:none}
-.post{height:100vh;width:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000;overflow:hidden;border-bottom:4px solid #1a1a1a}
-.post::after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#ff2d55,#25F4EE);z-index:20}
+.post{height:100vh;width:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000;overflow:hidden}
 .video-slot{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center}
 .video-slot video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
-.info{position:absolute;left:14px;bottom:28px;z-index:30;right:80px;text-shadow:0 2px 8px #000}
+.info{position:absolute;left:14px;bottom:34px;z-index:30;right:80px;text-shadow:0 2px 8px #000}
 .info h3{font-size:18px}
 .info p{font-size:14px;opacity:.9;margin-top:5px;line-height:1.4}
 .info b{color:#ff2d55}
-.side{position:absolute;right:10px;bottom:100px;z-index:30;display:flex;flex-direction:column;gap:18px;align-items:center}
-.btn{width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:24px}
-.btn small{display:block;font-size:11px;text-align:center;margin-top:2px;font-weight:bold}
+.side{position:absolute;right:10px;bottom:110px;z-index:30;display:flex;flex-direction:column;gap:18px;align-items:center}
+.btn{width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;transition:.15s}
+.btn:active{transform:scale(.9)}
+.btn.liked{background:#ff2d55;border-color:#ff2d55}
 .avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(45deg,#ff2d55,#25F4EE);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;border:2px solid #fff}
-#startScreen{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
+.count{font-size:11px;text-align:center;margin-top:2px;font-weight:bold;text-shadow:0 1px 5px #000}
+.progress{position:absolute;bottom:0;left:0;height:4px;background:#ff2d55;z-index:40;width:0%;transition:width .1s linear}
+.big-heart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0);font-size:90px;z-index:50;pointer-events:none;transition:.3s;filter:drop-shadow(0 0 20px #ff2d55)}
+.big-heart.show{transform:translate(-50%,-50%) scale(1.2);opacity:1}
+.pause-icon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:60px;z-index:50;pointer-events:none;opacity:0;transition:.2s;text-shadow:0 0 20px #000}
+.pause-icon.show{opacity:.8}
+#startScreen{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
 #startScreen h1{font-size:32px}
 #startScreen h1 span{color:#ff2d55}
 #startScreen p{opacity:.8;font-size:14px;line-height:1.5}
@@ -34,124 +40,152 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 
 <div class="top">Anime<span>-Tok</span> 🔥</div>
 
-<div class="feed" id="feed">
-  <div class="post" data-video="video1.mp4"><div class="video-slot"></div><div class="info"><h3>@zeekitagawa</h3><p>Video 1 🔊<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>9.9K</small></div><div><div class="btn">💬</div><small>856</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
-  <div class="post" data-video="video2.mp4"><div class="video-slot"></div><div class="info"><h3>@zeekitagawa</h3><p>Video 2 🔥<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>8.1K</small></div><div><div class="btn">💬</div><small>421</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
-  <div class="post" data-video="video3.mp4"><div class="video-slot"></div><div class="info"><h3>@zeekitagawa</h3><p>Video 3 🔥<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>9.7K</small></div><div><div class="btn">💬</div><small>312</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
-</div>
+<div class="feed" id="feed"></div>
 
 <div id="startScreen">
   <h1>Anime<span>-Tok</span> 🔥</h1>
-  <p>Tap di bawah buat masuk<br>Harus tap tombol itu dulu ya kalo kalo ga suaranya ga muncul</p>
+  <p>Tap di bawah buat masuk<br>Kalo ga tap, suaranya ga muncul</p>
   <button id="startBtn">▶️ TAP BUAT NONTON</button>
 </div>
 
 <script>
 const feed = document.getElementById('feed');
-const posts = document.querySelectorAll('.post');
 const startScreen = document.getElementById('startScreen');
 const startBtn = document.getElementById('startBtn');
 
+// === DATA VIDEO - TINGGAL EDIT DISINI ===
+const videos = [
+  {file:'video1.mp4', user:'@zeekitagawa', caption:'Video 1 🔊', likes:9900, comments:856},
+  {file:'video2.mp4', user:'@zeekitagawa', caption:'Video 2 🔥', likes:8100, comments:421},
+  {file:'video3.mp4', user:'@zeekitagawa', caption:'Video 3 🔥', likes:9700, comments:312},
+  {file:'video4.mp4', user:'@zeekitagawa', caption:'Video 4 ✨', likes:12000, comments:500},
+  {file:'video5.mp4', user:'@zeekitagawa', caption:'Video 5 😭', likes:7500, comments:230},
+  {file:'video6.mp4', user:'@zeekitagawa', caption:'Video 6 🔥', likes:15000, comments:900},
+];
+
+function formatNum(n){ if(n>=1000) return (n/1000).toFixed(1)+'K'; return n; }
+
+videos.forEach((v,i)=>{
+  const div = document.createElement('div');
+  div.className='post';
+  div.dataset.video=v.file;
+  div.innerHTML = `
+    <div class="video-slot"></div>
+    <div class="big-heart">❤️</div>
+    <div class="pause-icon">⏸️</div>
+    <div class="progress"></div>
+    <div class="info"><h3>${v.user}</h3><p>${v.caption}<br><b>#anime #fyp</b></p></div>
+    <div class="side">
+      <div class="avatar">Z</div>
+      <div><div class="btn like-btn">❤️</div><div class="count like-count">${formatNum(v.likes)}</div></div>
+      <div><div class="btn">💬</div><div class="count">${formatNum(v.comments)}</div></div>
+      <div><div class="btn">↗️</div><div class="count">Share</div></div>
+    </div>`;
+  feed.appendChild(div);
+});
+
+const posts = document.querySelectorAll('.post');
 const video = document.createElement('video');
 video.playsInline = true;
 video.preload = 'auto';
 video.muted = true;
 video.volume = 1;
 video.setAttribute('playsinline','');
+video.loop = true;
 document.body.appendChild(video);
 
-// AUTO SESUAIIN RASIO - INI BARU
 video.addEventListener('loadedmetadata', () => {
   const ratio = video.videoWidth / video.videoHeight;
-  // < 0.8 = vertikal (9:16, 3:4) -> full layar
-  // >= 0.8 = landscape / kotak -> jangan dipotong
-  if (ratio < 0.8) {
-    video.style.objectFit = 'cover';
-  } else {
-    video.style.objectFit = 'contain';
-  }
+  video.style.objectFit = ratio < 0.8 ? 'cover' : 'contain';
 });
 
-let soundOn = false;
-let started = false;
-let currentIndex = 0;
-let currentSrc = '';
+let soundOn = false, started = false, currentIndex = 0, currentSrc = '';
 
 function applySound(){
-  if(soundOn){
-    video.removeAttribute('muted');
-    video.muted = false;
-    video.volume = 1;
-  } else {
-    video.muted = true;
-  }
+  if(soundOn){ video.muted=false; video.volume=1; video.removeAttribute('muted'); }
+  else video.muted=true;
 }
-
-setInterval(()=>{
-  if(soundOn && video.muted){
-    video.muted = false;
-    video.removeAttribute('muted');
-    video.volume = 1;
-  }
-}, 200);
+setInterval(()=>{ if(soundOn && video.muted){ video.muted=false; video.volume=1; } },200);
 
 function showVideo(index){
-  if(index < 0) index = 0;
-  if(index >= posts.length) index = posts.length - 1;
-  currentIndex = index;
-  const post = posts[index];
-  const slot = post.querySelector('.video-slot');
-  const src = post.dataset.video;
+  if(index<0) index=0;
+  if(index>=posts.length) index=posts.length-1;
+  currentIndex=index;
+  const post=posts[index];
+  const slot=post.querySelector('.video-slot');
+  const src=post.dataset.video;
   slot.appendChild(video);
-  if(currentSrc !== src){
-    currentSrc = src;
-    video.src = src;
-    video.load();
-  }
+  if(currentSrc!==src){ currentSrc=src; video.src=src; video.load(); }
   applySound();
-  video.currentTime = 0;
+  video.currentTime=0;
   video.play().catch(()=>{});
 }
 
 function startApp(){
   if(started) return;
-  started = true;
-  soundOn = true;
-  startScreen.style.display = 'none';
+  started=true; soundOn=true;
+  startScreen.style.display='none';
   applySound();
-  video.currentTime = 0;
-  video.play().then(()=>{
-    setTimeout(applySound, 50);
-    setTimeout(applySound, 200);
-  }).catch(()=>{});
+  video.play().then(()=>{ setTimeout(applySound,50); setTimeout(applySound,200); }).catch(()=>{});
 }
 startBtn.addEventListener('click', startApp);
 startScreen.addEventListener('click', startApp);
 
-video.addEventListener('ended', () => {
-  video.pause();
-  video.src = currentSrc;
-  video.load();
-  applySound();
-  video.play().then(()=>{ setTimeout(applySound, 50); setTimeout(applySound, 200); }).catch(()=>{});
+// Progress bar
+video.addEventListener('timeupdate', ()=>{
+  if(!video.duration) return;
+  const post=posts[currentIndex];
+  const bar=post.querySelector('.progress');
+  if(bar) bar.style.width = (video.currentTime/video.duration*100)+'%';
 });
 
-video.addEventListener('click', () => {
-  if(video.paused) video.play().catch(()=>{});
-  else video.pause();
+// Like + Double tap
+let lastTap=0;
+posts.forEach((post)=>{
+  const likeBtn=post.querySelector('.like-btn');
+  const likeCount=post.querySelector('.like-count');
+  const bigHeart=post.querySelector('.big-heart');
+  const pauseIcon=post.querySelector('.pause-icon');
+  let liked=false;
+  let baseLikes = parseInt(likeCount.textContent.replace('K',''))*1000 || 0;
+
+  function doLike(){
+    if(!liked){ liked=true; likeBtn.classList.add('liked'); likeCount.textContent=formatNum(baseLikes+1); }
+  }
+  likeBtn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    if(liked){ liked=false; likeBtn.classList.remove('liked'); likeCount.textContent=formatNum(baseLikes); }
+    else doLike();
+  });
+
+  post.addEventListener('click', ()=>{
+    const now=Date.now();
+    if(now-lastTap<300){
+      doLike();
+      bigHeart.classList.add('show');
+      setTimeout(()=>bigHeart.classList.remove('show'),600);
+    } else {
+      setTimeout(()=>{
+        if(Date.now()-lastTap>=300){
+          if(video.paused){ video.play(); pauseIcon.classList.remove('show'); }
+          else { video.pause(); pauseIcon.classList.add('show'); setTimeout(()=>pauseIcon.classList.remove('show'),600); }
+        }
+      },300);
+    }
+    lastTap=now;
+  });
 });
 
 let scrollTimer;
 feed.addEventListener('scroll', () => {
   clearTimeout(scrollTimer);
-  scrollTimer = setTimeout(()=>{
-    let index = Math.round(feed.scrollTop / window.innerHeight);
-    if(index !== currentIndex) showVideo(index);
-  }, 80);
+  scrollTimer=setTimeout(()=>{
+    let index=Math.round(feed.scrollTop/window.innerHeight);
+    if(index!==currentIndex) showVideo(index);
+  },80);
 });
 
 showVideo(0);
 </script>
-
 </body>
 </html>
