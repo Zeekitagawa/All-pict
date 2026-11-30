@@ -11,10 +11,10 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 .top span{color:#ff2d55}
 .feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
 .feed::-webkit-scrollbar{display:none}
-.post{height:100vh;width:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#111;overflow:hidden;border-bottom:4px solid #1a1a1a}
+.post{height:100vh;width:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000;overflow:hidden;border-bottom:4px solid #1a1a1a}
 .post::after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#ff2d55,#25F4EE);z-index:20}
-.video-slot{position:absolute;inset:0}
-.video-slot video{width:100%;height:100%;object-fit:cover;display:block}
+.video-slot{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center}
+.video-slot video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 .info{position:absolute;left:14px;bottom:28px;z-index:30;right:80px;text-shadow:0 2px 8px #000}
 .info h3{font-size:18px}
 .info p{font-size:14px;opacity:.9;margin-top:5px;line-height:1.4}
@@ -23,7 +23,6 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 .btn{width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:24px}
 .btn small{display:block;font-size:11px;text-align:center;margin-top:2px;font-weight:bold}
 .avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(45deg,#ff2d55,#25F4EE);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;border:2px solid #fff}
-/* LAYAR AWAL - PENGGANTI TOMBOL SUARA */
 #startScreen{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
 #startScreen h1{font-size:32px}
 #startScreen h1 span{color:#ff2d55}
@@ -41,7 +40,6 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
   <div class="post" data-video="video3.mp4"><div class="video-slot"></div><div class="info"><h3>@zeekitagawa</h3><p>Video 3 🔥<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>9.7K</small></div><div><div class="btn">💬</div><small>312</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
 </div>
 
-<!-- GAK ADA TOMBOL SUARA LAGI, CUMA INI -->
 <div id="startScreen">
   <h1>Anime<span>-Tok</span> 🔥</h1>
   <p>Tap di bawah buat masuk<br>suara langsung nyala otomatis</p>
@@ -57,10 +55,22 @@ const startBtn = document.getElementById('startBtn');
 const video = document.createElement('video');
 video.playsInline = true;
 video.preload = 'auto';
-video.muted = true; // awalnya bisu dulu, biar bisa autoplay
+video.muted = true;
 video.volume = 1;
 video.setAttribute('playsinline','');
 document.body.appendChild(video);
+
+// AUTO SESUAIIN RASIO - INI BARU
+video.addEventListener('loadedmetadata', () => {
+  const ratio = video.videoWidth / video.videoHeight;
+  // < 0.8 = vertikal (9:16, 3:4) -> full layar
+  // >= 0.8 = landscape / kotak -> jangan dipotong
+  if (ratio < 0.8) {
+    video.style.objectFit = 'cover';
+  } else {
+    video.style.objectFit = 'contain';
+  }
+});
 
 let soundOn = false;
 let started = false;
@@ -77,7 +87,6 @@ function applySound(){
   }
 }
 
-// SATPAM SUARA TETEP JALAN BIAR GAK KE-MUTE PAS NGULANG
 setInterval(()=>{
   if(soundOn && video.muted){
     video.muted = false;
@@ -104,7 +113,6 @@ function showVideo(index){
   video.play().catch(()=>{});
 }
 
-// INI KUNCINYA: SEKALI TAP, SUARA NYALA SELAMANYA
 function startApp(){
   if(started) return;
   started = true;
@@ -118,7 +126,6 @@ function startApp(){
   }).catch(()=>{});
 }
 startBtn.addEventListener('click', startApp);
-// Kalo user tap di mana aja di layar awal, tetep keitung
 startScreen.addEventListener('click', startApp);
 
 video.addEventListener('ended', () => {
