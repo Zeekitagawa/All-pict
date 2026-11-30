@@ -22,7 +22,7 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 .btn{width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:24px}
 .btn small{display:block;font-size:11px;text-align:center;margin-top:2px;font-weight:bold}
 .avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(45deg,#ff2d55,#25F4EE);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;border:2px solid #fff}
-.sound{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:100;background:#ff2d55;color:#fff;border:none;padding:11px 20px;border-radius:999px;font-weight:bold;font-size:14px}
+.sound{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:100;background:#ff2d55;color:#fff;border:none;padding:11px 20px;border-radius:999px;font-weight:bold;font-size:14px;white-space:nowrap}
 .sound.off{background:#333}
 </style>
 </head>
@@ -31,50 +31,67 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 <div class="top">Anime<span>-Tok</span> 🔥</div>
 
 <div class="feed" id="feed">
-<div class="post"><video src="video1.mp4" autoplay muted loop playsinline></video><div class="info"><h3>@zeekitagawa</h3><p>Video 1 🔊<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>12.4K</small></div><div><div class="btn">💬</div><small>856</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
-<div class="post"><video src="video2.mp4" muted loop playsinline></video><div class="info"><h3>@zeekitagawa</h3><p>Video 2 🔥<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>8.1K</small></div><div><div class="btn">💬</div><small>421</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
-<div class="post"><video src="video3.mp4" muted loop playsinline></video><div class="info"><h3>@zeekitagawa</h3><p>Video 3 🔥<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>9.7K</small></div><div><div class="btn">💬</div><small>312</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
+<div class="post"><video src="video1.mp4" autoplay muted loop playsinline preload="auto"></video><div class="info"><h3>@zeekitagawa</h3><p>Video 1 🔊<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>12.4K</small></div><div><div class="btn">💬</div><small>856</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
+<div class="post"><video src="video2.mp4" muted loop playsinline preload="auto"></video><div class="info"><h3>@zeekitagawa</h3><p>Video 2 🔥<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>8.1K</small></div><div><div class="btn">💬</div><small>421</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
+<div class="post"><video src="video3.mp4" muted loop playsinline preload="auto"></video><div class="info"><h3>@zeekitagawa</h3><p>Video 3 🔥<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>9.7K</small></div><div><div class="btn">💬</div><small>312</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
 </div>
 
-<button class="sound off" id="soundBtn">🔇 Suara Mati - Pencet Buat Nyala</button>
+<button class="sound off" id="soundBtn">🔇 Pencet Buat Nyala Suara</button>
 
 <script>
+const feed = document.getElementById('feed');
+const videos = document.querySelectorAll('video');
+const btn = document.getElementById('soundBtn');
 let soundOn = false;
-let videos = document.querySelectorAll('video');
-let btn = document.getElementById('soundBtn');
+let currentIndex = 0;
 
-// Tombol suara - cuma 1x pencet, berlaku buat semua
+// 1. Tombol suara - ngatur SEMUA video, dan inget settingnya
 btn.onclick = () => {
   soundOn = !soundOn;
-  videos.forEach(v => v.muted = !soundOn);
-  btn.textContent = soundOn ? '🔊 Suara Nyala' : '🔇 Suara Mati - Pencet Buat Nyala';
+  btn.textContent = soundOn ? '🔊 Suara Nyala' : '🔇 Pencet Buat Nyala Suara';
   btn.classList.toggle('off', !soundOn);
-  // play video yang lagi keliatan
-  let current = document.querySelector('.post.active video');
-  if(current) current.play();
+  // Terapkan ke video yang lagi aktif doang biar gak numpuk
+  videos.forEach((v,i) => {
+    v.muted = !soundOn;
+    if(i === currentIndex) v.play();
+  });
 };
 
-// Cuma video yang lagi di layar yang jalan, yang lain pause
-let observer = new IntersectionObserver((entries) => {
-  entries.forEach(e => {
-    let post = e.target;
-    let v = post.querySelector('video');
-    if(e.isIntersecting){
-      document.querySelectorAll('.post').forEach(p=>p.classList.remove('active'));
-      post.classList.add('active');
-      v.muted = !soundOn;
-      v.play();
+// 2. Fungsi utama: cuma video yang lagi di layar yang jalan + bunyi
+function updateActive(){
+  // Hitung video ke-berapa yang lagi di tengah layar
+  let index = Math.round(feed.scrollTop / window.innerHeight);
+  if(index < 0) index = 0;
+  if(index >= videos.length) index = videos.length - 1;
+  currentIndex = index;
+
+  videos.forEach((v,i) => {
+    if(i === index){
+      v.muted = !soundOn; // kalo soundOn=true, muted=false = bunyi
+      v.play().catch(()=>{});
     } else {
-      v.pause();
+      v.pause(); // YANG LAIN WAJIB MATI TOTAL, SUARA + GAMBAR
+      v.muted = true;
     }
   });
-}, {threshold: 0.6});
+}
 
-document.querySelectorAll('.post').forEach(p => observer.observe(p));
+// Jalanin tiap abis scroll berhenti
+let scrollTimer;
+feed.addEventListener('scroll', () => {
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(updateActive, 80);
+});
 
-// Pencet video = pause / play video itu doang
+// Jalanin pertama kali
+updateActive();
+
+// Pencet video = pause/play video itu doang, gak ngubah suara
 videos.forEach(v => {
-  v.onclick = () => { v.paused ? v.play() : v.pause(); }
+  v.addEventListener('click', () => {
+    if(v.paused) v.play();
+    else v.pause();
+  });
 });
 </script>
 
