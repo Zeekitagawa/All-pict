@@ -23,15 +23,17 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 .btn{width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:24px}
 .btn small{display:block;font-size:11px;text-align:center;margin-top:2px;font-weight:bold}
 .avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(45deg,#ff2d55,#25F4EE);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;border:2px solid #fff}
-.sound{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:100;background:#ff2d55;color:#fff;border:none;padding:11px 20px;border-radius:999px;font-weight:bold;font-size:14px;white-space:nowrap}
-.sound.off{background:#333}
-.debug{position:fixed;top:14px;right:14px;z-index:100;background:rgba(0,0,0,.7);padding:6px 10px;border-radius:8px;font-size:11px}
+/* LAYAR AWAL - PENGGANTI TOMBOL SUARA */
+#startScreen{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
+#startScreen h1{font-size:32px}
+#startScreen h1 span{color:#ff2d55}
+#startScreen p{opacity:.8;font-size:14px;line-height:1.5}
+#startBtn{background:#ff2d55;color:#fff;border:none;padding:16px 32px;border-radius:999px;font-weight:900;font-size:18px}
 </style>
 </head>
 <body>
 
 <div class="top">Anime<span>-Tok</span> 🔥</div>
-<div class="debug" id="debug">muted: ?</div>
 
 <div class="feed" id="feed">
   <div class="post" data-video="video1.mp4"><div class="video-slot"></div><div class="info"><h3>@zeekitagawa</h3><p>Video 1 🔊<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>12.4K</small></div><div><div class="btn">💬</div><small>856</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
@@ -39,47 +41,49 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
   <div class="post" data-video="video3.mp4"><div class="video-slot"></div><div class="info"><h3>@zeekitagawa</h3><p>Video 3 🔥<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>9.7K</small></div><div><div class="btn">💬</div><small>312</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
 </div>
 
-<button class="sound off" id="soundBtn">🔇 Pencet Buat Nyala Suara</button>
+<!-- GAK ADA TOMBOL SUARA LAGI, CUMA INI -->
+<div id="startScreen">
+  <h1>Anime<span>-Tok</span> 🔥</h1>
+  <p>Tap di bawah buat masuk<br>suara langsung nyala otomatis</p>
+  <button id="startBtn">▶️ TAP BUAT NONTON</button>
+</div>
 
 <script>
 const feed = document.getElementById('feed');
 const posts = document.querySelectorAll('.post');
-const btn = document.getElementById('soundBtn');
-const debug = document.getElementById('debug');
+const startScreen = document.getElementById('startScreen');
+const startBtn = document.getElementById('startBtn');
 
 const video = document.createElement('video');
 video.playsInline = true;
 video.preload = 'auto';
-video.muted = true;
+video.muted = true; // awalnya bisu dulu, biar bisa autoplay
 video.volume = 1;
 video.setAttribute('playsinline','');
-video.setAttribute('webkit-playsinline','');
 document.body.appendChild(video);
 
 let soundOn = false;
+let started = false;
 let currentIndex = 0;
 let currentSrc = '';
 
 function applySound(){
-  // HAPUS atribut muted-nya juga, jangan cuma property-nya
   if(soundOn){
     video.removeAttribute('muted');
     video.muted = false;
     video.volume = 1;
   } else {
     video.muted = true;
-    video.volume = 1;
   }
 }
 
-// SATPAM SUARA: cek tiap 200ms, kalo ke-mute sendiri langsung benerin
+// SATPAM SUARA TETEP JALAN BIAR GAK KE-MUTE PAS NGULANG
 setInterval(()=>{
   if(soundOn && video.muted){
     video.muted = false;
     video.removeAttribute('muted');
     video.volume = 1;
   }
-  if(debug) debug.textContent = `muted: ${video.muted} | vol: ${video.volume} | time: ${video.currentTime.toFixed(1)}`;
 }, 200);
 
 function showVideo(index){
@@ -100,35 +104,29 @@ function showVideo(index){
   video.play().catch(()=>{});
 }
 
-btn.onclick = () => {
-  soundOn = !soundOn;
-  btn.textContent = soundOn ? '🔊 Suara Nyala' : '🔇 Pencet Buat Nyala Suara';
-  btn.classList.toggle('off', !soundOn);
+// INI KUNCINYA: SEKALI TAP, SUARA NYALA SELAMANYA
+function startApp(){
+  if(started) return;
+  started = true;
+  soundOn = true;
+  startScreen.style.display = 'none';
   applySound();
-  // Jeda dikit biar Chrome ngerti kita beneran mau nyalain suara
-  setTimeout(()=>{ applySound(); video.play().catch(()=>{}); }, 50);
-};
+  video.currentTime = 0;
+  video.play().then(()=>{
+    setTimeout(applySound, 50);
+    setTimeout(applySound, 200);
+  }).catch(()=>{});
+}
+startBtn.addEventListener('click', startApp);
+// Kalo user tap di mana aja di layar awal, tetep keitung
+startScreen.addEventListener('click', startApp);
 
-// LOOP PALING KASAR: bukan currentTime = 0, tapi LOAD ULANG FILE-NYA
 video.addEventListener('ended', () => {
-  console.log('video habis, reload...');
   video.pause();
   video.src = currentSrc;
   video.load();
   applySound();
-  video.play().then(()=>{
-    setTimeout(applySound, 50);
-    setTimeout(applySound, 200);
-  }).catch(()=>{
-    setTimeout(()=>{ applySound(); video.play().catch(()=>{}); }, 100);
-  });
-});
-
-// Tiap detik pertama video, paksa suara nyala
-video.addEventListener('timeupdate', () => {
-  if(soundOn && video.currentTime < 1 && video.muted){
-    applySound();
-  }
+  video.play().then(()=>{ setTimeout(applySound, 50); setTimeout(applySound, 200); }).catch(()=>{});
 });
 
 video.addEventListener('click', () => {
