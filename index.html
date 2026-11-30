@@ -45,54 +45,64 @@ const btn = document.getElementById('soundBtn');
 let soundOn = false;
 let currentIndex = 0;
 
-// 1. Tombol suara - ngatur SEMUA video, dan inget settingnya
 btn.onclick = () => {
   soundOn = !soundOn;
   btn.textContent = soundOn ? '🔊 Suara Nyala' : '🔇 Pencet Buat Nyala Suara';
   btn.classList.toggle('off', !soundOn);
-  // Terapkan ke video yang lagi aktif doang biar gak numpuk
   videos.forEach((v,i) => {
     v.muted = !soundOn;
-    if(i === currentIndex) v.play();
+    if(i === currentIndex) v.play().catch(()=>{});
   });
 };
 
-// 2. Fungsi utama: cuma video yang lagi di layar yang jalan + bunyi
 function updateActive(){
-  // Hitung video ke-berapa yang lagi di tengah layar
   let index = Math.round(feed.scrollTop / window.innerHeight);
   if(index < 0) index = 0;
   if(index >= videos.length) index = videos.length - 1;
   currentIndex = index;
-
   videos.forEach((v,i) => {
     if(i === index){
-      v.muted = !soundOn; // kalo soundOn=true, muted=false = bunyi
+      v.muted = !soundOn;
+      // FIX LOOP: kalo video udah di ujung, balikin ke awal dulu baru play
+      if(v.ended || v.currentTime >= v.duration - 0.2){
+        v.currentTime = 0;
+      }
       v.play().catch(()=>{});
     } else {
-      v.pause(); // YANG LAIN WAJIB MATI TOTAL, SUARA + GAMBAR
+      v.pause();
       v.muted = true;
     }
   });
 }
 
-// Jalanin tiap abis scroll berhenti
 let scrollTimer;
 feed.addEventListener('scroll', () => {
   clearTimeout(scrollTimer);
   scrollTimer = setTimeout(updateActive, 80);
 });
 
-// Jalanin pertama kali
-updateActive();
-
-// Pencet video = pause/play video itu doang, gak ngubah suara
-videos.forEach(v => {
+// FIX UTAMA: kalo video habis, paksa muter lagi dari awal
+videos.forEach((v,i) => {
+  v.loop = true;
+  v.addEventListener('ended', () => {
+    v.currentTime = 0;
+    // cuma muter lagi kalo dia yang lagi ditonton
+    if(i === currentIndex) v.play().catch(()=>{});
+  });
+  // kalo video macet di detik terakhir, paksa jalan
+  v.addEventListener('timeupdate', () => {
+    if(v.duration && v.currentTime >= v.duration - 0.1 && i === currentIndex){
+      v.currentTime = 0;
+      v.play().catch(()=>{});
+    }
+  });
   v.addEventListener('click', () => {
-    if(v.paused) v.play();
+    if(v.paused) v.play().catch(()=>{});
     else v.pause();
   });
 });
+
+updateActive();
 </script>
 
 </body>
