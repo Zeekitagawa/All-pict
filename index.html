@@ -7,66 +7,76 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
-
-/* JUDUL KIRI ATAS */
-.top{position:fixed;top:14px;left:14px;z-index:100;font-weight:900;font-size:20px;letter-spacing:.5px;text-shadow:0 2px 10px #000;pointer-events:none}
+.top{position:fixed;top:14px;left:14px;z-index:100;font-weight:900;font-size:20px;text-shadow:0 2px 10px #000;pointer-events:none}
 .top span{color:#ff2d55}
-
-/* FEED TIKTOK */
 .feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
 .feed::-webkit-scrollbar{display:none}
-
-/* 1 VIDEO = 1 LAYAR + PEMBATAS */
 .post{height:100vh;width:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000;overflow:hidden;border-bottom:4px solid #1a1a1a}
 .post::after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#ff2d55,#25F4EE);z-index:20}
 video{width:100%;height:100%;object-fit:cover;display:block}
-
-/* INFO BAWAH KIRI */
 .info{position:absolute;left:14px;bottom:28px;z-index:30;right:80px;text-shadow:0 2px 8px #000}
 .info h3{font-size:18px}
 .info p{font-size:14px;opacity:.9;margin-top:5px;line-height:1.4}
 .info b{color:#ff2d55}
-
-/* TOMBOL KANAN */
 .side{position:absolute;right:10px;bottom:100px;z-index:30;display:flex;flex-direction:column;gap:18px;align-items:center}
-.btn{width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:24px;backdrop-filter:blur(5px)}
-.btn small{display:block;font-size:11px;text-align:center;margin-top:2px;font-weight:bold;text-shadow:0 1px 5px #000}
+.btn{width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:24px}
+.btn small{display:block;font-size:11px;text-align:center;margin-top:2px;font-weight:bold}
 .avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(45deg,#ff2d55,#25F4EE);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;border:2px solid #fff}
-
-/* TOMBOL SUARA */
-.sound{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:100;background:#ff2d55;color:#fff;border:none;padding:11px 20px;border-radius:999px;font-weight:bold;font-size:14px;box-shadow:0 4px 20px rgba(255,45,85,.5)}
+.sound{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:100;background:#ff2d55;color:#fff;border:none;padding:11px 20px;border-radius:999px;font-weight:bold;font-size:14px}
+.sound.off{background:#333}
 </style>
 </head>
 <body>
 
 <div class="top">Anime<span>-Tok</span> 🔥</div>
 
-<div class="feed">
-
-<!-- VIDEO 1 -->
-<div class="post">
-<video src="video1.mp4" autoplay muted loop playsinline onclick="this.muted=!this.muted"></video>
-<div class="info"><h3>@zeekitagawa</h3><p>Pencet video buat nyalain suara 🔊<br><b>#anime #fyp #animatok</b></p></div>
-<div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>12.4K</small></div><div><div class="btn">💬</div><small>856</small></div><div><div class="btn">↗️</div><small>Share</small></div></div>
+<div class="feed" id="feed">
+<div class="post"><video src="video1.mp4" autoplay muted loop playsinline></video><div class="info"><h3>@zeekitagawa</h3><p>Video 1 🔊<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>12.4K</small></div><div><div class="btn">💬</div><small>856</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
+<div class="post"><video src="video2.mp4" muted loop playsinline></video><div class="info"><h3>@zeekitagawa</h3><p>Video 2 🔥<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>8.1K</small></div><div><div class="btn">💬</div><small>421</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
+<div class="post"><video src="video3.mp4" muted loop playsinline></video><div class="info"><h3>@zeekitagawa</h3><p>Video 3 🔥<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>9.7K</small></div><div><div class="btn">💬</div><small>312</small></div><div><div class="btn">↗️</div><small>Share</small></div></div></div>
 </div>
 
-<!-- VIDEO 2 -->
-<div class="post">
-<video src="video2.mp4" autoplay muted loop playsinline onclick="this.muted=!this.muted"></video>
-<div class="info"><h3>@zeekitagawa</h3><p>Video 2 🔥<br><b>#anime #fyp</b></p></div>
-<div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>8.1K</small></div><div><div class="btn">💬</div><small>421</small></div><div><div class="btn">↗️</div><small>Share</small></div></div>
-</div>
+<button class="sound off" id="soundBtn">🔇 Suara Mati - Pencet Buat Nyala</button>
 
-<!-- VIDEO 3 -->
-<div class="post">
-<video src="video3.mp4" autoplay muted loop playsinline onclick="this.muted=!this.muted"></video>
-<div class="info"><h3>@zeekitagawa</h3><p>Video 3 🔥<br><b>#anime #fyp</b></p></div>
-<div class="side"><div class="avatar">Z</div><div><div class="btn">❤️</div><small>9.7K</small></div><div><div class="btn">💬</div><small>312</small></div><div><div class="btn">↗️</div><small>Share</small></div></div>
-</div>
+<script>
+let soundOn = false;
+let videos = document.querySelectorAll('video');
+let btn = document.getElementById('soundBtn');
 
-</div>
+// Tombol suara - cuma 1x pencet, berlaku buat semua
+btn.onclick = () => {
+  soundOn = !soundOn;
+  videos.forEach(v => v.muted = !soundOn);
+  btn.textContent = soundOn ? '🔊 Suara Nyala' : '🔇 Suara Mati - Pencet Buat Nyala';
+  btn.classList.toggle('off', !soundOn);
+  // play video yang lagi keliatan
+  let current = document.querySelector('.post.active video');
+  if(current) current.play();
+};
 
-<button class="sound" onclick="document.querySelectorAll('video').forEach(v=>{v.muted=false;v.play()})">🔊 Nyalakan Suara</button>
+// Cuma video yang lagi di layar yang jalan, yang lain pause
+let observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    let post = e.target;
+    let v = post.querySelector('video');
+    if(e.isIntersecting){
+      document.querySelectorAll('.post').forEach(p=>p.classList.remove('active'));
+      post.classList.add('active');
+      v.muted = !soundOn;
+      v.play();
+    } else {
+      v.pause();
+    }
+  });
+}, {threshold: 0.6});
+
+document.querySelectorAll('.post').forEach(p => observer.observe(p));
+
+// Pencet video = pause / play video itu doang
+videos.forEach(v => {
+  v.onclick = () => { v.paused ? v.play() : v.pause(); }
+});
+</script>
 
 </body>
 </html>
