@@ -2,96 +2,50 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>ANIME-TOK 🔥</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#000;color:#fff}
-header{position:sticky;top:0;background:#000;padding:12px;text-align:center;border-bottom:1px solid #222;z-index:10}
-header h1{font-size:28px} header h1 span{color:#fe2c55}
-header p{font-size:12px;color:#aaa}
-#search{width:90%;max-width:400px;margin:12px auto;display:block;padding:12px 15px;border-radius:25px;border:none;background:#222;color:#fff;font-size:15px;outline:none}
-.tabs{display:flex;justify-content:center;gap:8px;padding:0 10px 10px;flex-wrap:wrap}
-.tabs button{padding:8px 16px;border-radius:20px;border:1px solid #333;background:#111;color:#fff;cursor:pointer}
-.tabs button.active{background:#fe2c55;border-color:#fe2c55}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;padding-bottom:80px}
-.card{background:#111;border-radius:14px;overflow:hidden;cursor:pointer}
-.poster{height:180px;display:flex;align-items:center;justify-content:center;font-size:70px}
-.card .info{padding:10px}
-.card h3{font-size:15px}
-.card p{font-size:12px;color:#aaa;margin:4px 0}
-.badge{background:#fe2c55;padding:2px 7px;border-radius:10px;font-size:11px}
-.btn{width:100%;margin-top:8px;padding:9px;background:#fe2c55;border:none;color:#fff;border-radius:8px;font-weight:bold;cursor:pointer}
-.likeBtn{width:100%;margin-top:6px;padding:8px;background:#222;border:1px solid #333;color:#fff;border-radius:8px;cursor:pointer}
-.likeBtn.liked{background:#fe2c55;border-color:#fe2c55}
-#modal{position:fixed;inset:0;background:rgba(0,0,0,.95);display:none;align-items:center;justify-content:center;z-index:99;padding:15px}
-#modalBox{width:100%;max-width:500px;background:#111;border-radius:15px;overflow:hidden}
-#modalBox video{width:100%;max-height:400px;background:#000}
-#modalBox .m{padding:15px}
-#close{float:right;background:#333;color:#fff;border:none;padding:8px 12px;border-radius:50%;cursor:pointer;position:relative;z-index:2}
-footer{position:fixed;bottom:0;left:0;right:0;background:#000;text-align:center;padding:12px;font-size:12px;color:#888;border-top:1px solid #222}
-</style>
-</head>
-<body>
-<header><h1>ANIME<span>-TOK</span></h1><p>Video ORI buatan Zee 🔥</p></header>
-<input id="search" placeholder="🔍 Cari video..." oninput="filter()">
-<div class="tabs">
-<button class="active" onclick="show('all',this)">Semua</button>
-<button onclick="show('action',this)">Action</button>
-<button onclick="show('romance',this)">Romance</button>
-<button onclick="show('comedy',this)">Comedy</button>
-</div>
-<div class="grid" id="grid"></div>
-<div id="modal"><div id="modalBox"><button id="close" onclick="closeM2()">X</button><div id="mContent"></div></div></div>
-<footer>ANIME-TOK © 2026 | Video ORI Zee 🔥</footer>
-<script>
-const data=[
-{t:"Video Gue 1",g:"Action",c:"action",r:"9.1",e:"🍥",bg:"linear-gradient(135deg,#ff9a00,#ff2c55)",vid:"video1.mp4",d:"Ini video pertama buatan gue!",likes:128},
-{t:"Video Gue 2",g:"Comedy",c:"comedy",r:"9.0",e:"😂",bg:"linear-gradient(135deg,#ffe600,#ff8a00)",vid:"video2.mp4",d:"Video kedua, paling lucu!",likes:256},
-{t:"Video Gue 3",g:"Romance",c:"romance",r:"9.4",e:"💫",bg:"linear-gradient(135deg,#ff6b9d,#ffa8c5)",vid:"video3.mp4",d:"Video ketiga, yang ini sedih!",likes:342},
-];
-let cur='all';
-let liked = new Set();
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial}
+body{background:#000;color:#fff;overflow:hidden;height:100dvh}
+a{color:#fff;text-decoration:none}
 
-function render(list){
-  document.getElementById('grid').innerHTML = list.map((a)=>{
-    let idx = data.indexOf(a);
-    let isLiked = liked.has(idx) ? 'liked' : '';
-    let heart = liked.has(idx) ? '❤️' : '🤍';
-    return `<div class="card"><div class="poster" style="background:${a.bg}" onclick="openM(${idx})">${a.e}</div>
-    <div class="info"><h3 onclick="openM(${idx})">${a.t}</h3><p>${a.g} • ⭐ ${a.r}</p>
-    <span class="badge">🔥 VIDEO ORI</span>
-    <button class="btn" onclick="openM(${idx})">▶ NONTON</button>
-    <button class="likeBtn ${isLiked}" onclick="like(event,${idx},this)">${heart} ${a.likes}</button>
-    </div></div>`;
-  }).join('') || '<p style="text-align:center;padding:20px;color:#888">Gak ketemu video-nya 😭</p>';
-}
-function like(e,idx,btn){
-  e.stopPropagation();
-  if(liked.has(idx)){ liked.delete(idx); data[idx].likes--; }
-  else { liked.add(idx); data[idx].likes++; }
-  filter();
-}
-function show(c,btn){cur=c;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');filter();}
-function filter(){
-  let q=document.getElementById('search').value.toLowerCase();
-  let f=data.filter(a=>(cur=='all'||a.c==cur) && (a.t.toLowerCase().includes(q) || a.g.toLowerCase().includes(q) || a.d.toLowerCase().includes(q)));
-  render(f);
-}
-function openM(i){
-  let a=data[i];
-  document.getElementById('mContent').innerHTML=`<video src="${a.vid}" controls autoplay playsinline onerror="this.style.display='none'"></video><div class="m"><h2>${a.t} ⭐ ${a.r}</h2><p style="color:#aaa;margin:8px 0">${a.d}</p><p style="color:#fe2c55">❤️ ${a.likes} likes</p><p style="font-size:12px;color:#888">Kalo video item = file ${a.vid} belum di-upload ke GitHub</p></div>`;
-  document.getElementById('modal').style.display='flex';
-}
-function closeM2(){
-  document.getElementById('modal').style.display='none';
-  let v=document.querySelector('video'); if(v) v.pause();
-}
-// klik luar modal = tutup
-document.getElementById('modal').addEventListener('click', (e)=>{
-  if(e.target.id==='modal') closeM2();
-});
-render(data);
-</script>
-</body>
-</html>
+/* HEADER */
+header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:linear-gradient(to bottom,rgba(0,0,0,.85),transparent)}
+.logo{font-size:22px;font-weight:900;letter-spacing:.5px}
+.logo span{color:#fe2c55}
+header .live{font-size:12px;background:#fe2c55;padding:5px 10px;border-radius:20px;font-weight:bold}
+
+/* FEED */
+#feed{height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.slide{height:100dvh;scroll-snap-align:start;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.slide .bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:140px}
+.slide video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.slide .grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.9) 0%,transparent 35%,transparent 60%,rgba(0,0,0,.5) 100%)}
+
+/* INFO KIRI BAWAH */
+.info{position:absolute;left:12px;right:70px;bottom:90px;z-index:5}
+.info h3{font-size:18px;margin:4px 0}
+.info p{font-size:13px;color:#ddd;line-height:1.4}
+.info .user{font-weight:800;font-size:15px}
+.info .user b{color:#fe2c55}
+.tag{display:inline-block;background:#222;border:1px solid #333;padding:3px 8px;border-radius:12px;font-size:11px;margin-right:4px}
+.music{margin-top:8px;font-size:12px;color:#ccc;white-space:nowrap;overflow:hidden}
+
+/* ACTION KANAN */
+.actions{position:absolute;right:10px;bottom:100px;z-index:5;display:flex;flex-direction:column;gap:16px;align-items:center}
+.act{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.circle{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.15);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;font-size:26px;border:1px solid rgba(255,255,255,.25)}
+.act.liked .circle{background:#fe2c55;border-color:#fe2c55}
+.act span{font-size:12px;font-weight:bold}
+.avatar{width:52px;height:52px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:26px;position:relative}
+.plus{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:#fe2c55;width:18px;height:18px;border-radius:50%;font-size:14px;display:flex;align-items:center;justify-content:center}
+.plus.followed{background:#25D366}
+
+/* HEART POP */
+.heartPop{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:110px;z-index:6;pointer-events:none;animation:pop .6s}
+@keyframes pop{0%{transform:scale(0);opacity:0}50%{transform:scale(1.2);opacity:1}100%{transform:scale(1);opacity:0}}
+
+/* BOTTOM NAV */
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#000;border-top:1px solid #222;display:flex;justify-content:space-around;padding:8px 0 10px}
+nav button{background:none;border:none;color:#888;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align
