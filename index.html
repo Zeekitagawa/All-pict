@@ -30,7 +30,7 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 .btn.del{background:rgba(255,45,85,.8);border-color:#ff2d55;font-size:18px}
 .avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(45deg,#ff2d55,#25F4EE);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;border:2px solid #fff;position:relative;cursor:pointer}
 .avatar .plus{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);background:#ff2d55;width:20px;height:20px;border-radius:50%;font-size:14px;display:flex;align-items:center;justify-content:center;border:2px solid #000}
-.avatar.followed .plus{background:#fff;color:#000;content:'✓'}
+.avatar.followed .plus{background:#fff;color:#000}
 .count{font-size:11px;text-align:center;margin-top:2px;font-weight:bold;text-shadow:0 1px 5px #000}
 .progress{position:absolute;bottom:112px;left:0;height:3px;background:#ff2d55;z-index:40;width:0%}
 .big-heart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0);font-size:90px;z-index:50;pointer-events:none;transition:.3s}
@@ -63,7 +63,6 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 #loading{position:fixed;inset:0;z-index:250;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .spinner{width:40px;height:40px;border:4px solid #333;border-top:4px solid #ff2d55;border-radius:50%;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-/* SHEET UMUM */
 .sheet{position:fixed;inset:0;z-index:350;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
 .sheet.show{display:flex}
 .sheet-box{background:#111;width:100%;max-height:75vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden}
@@ -77,8 +76,8 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 .comment-input{display:flex;gap:8px;padding:10px;border-top:1px solid #222;background:#111}
 .comment-input input{flex:1;background:#222;border:none;color:#fff;padding:12px;border-radius:999px;outline:none}
 .comment-input button{background:#ff2d55;color:#fff;border:none;padding:0 16px;border-radius:999px;font-weight:900}
-/* PROFILE & SEARCH */
-.page{position:fixed;inset:0;z-index:150;background:#000;display:none;flex-direction:column;padding-top:48px;padding-bottom:112px;overflow-y:auto}
+/* INI YANG GUA BENERIN: DARI 150 JADI 90 BIAR NAV BAWAH BISA DIPENCET */
+.page{position:fixed;inset:0;z-index:90;background:#000;display:none;flex-direction:column;padding-top:48px;padding-bottom:112px;overflow-y:auto}
 .page.show{display:flex}
 .profile-head{text-align:center;padding:20px}
 .profile-head .big-ava{width:90px;height:90px;border-radius:50%;background:linear-gradient(45deg,#ff2d55,#25F4EE);margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;border:3px solid #fff}
@@ -90,13 +89,14 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 .search-bar button{background:#ff2d55;color:#fff;border:none;padding:0 16px;border-radius:999px;font-weight:900}
 .search-result{display:flex;gap:12px;padding:12px;border-bottom:1px solid #111;cursor:pointer;align-items:center}
 .search-result .s-thumb{width:60px;height:90px;background:#222;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.back-btn{background:#222;color:#fff;border:none;padding:8px 14px;border-radius:999px;cursor:pointer}
 </style>
 </head>
 <body>
 <div id="loading"><div class="spinner"></div><div>Loading video tersimpan...</div></div>
 <div class="topbar"><div class="live">📺<i>LIVE</i></div><div class="tabs" id="tabs"><span>Mengikuti<span style="color:#ff2d55;font-size:10px">●</span></span><span>Teman</span><span>Mini Drama</span><span class="active">Saran</span></div><div class="search-icon" id="searchIconTop">🔍</div></div>
 <div class="feed" id="feed"></div>
-<div class="bottom-search" id="bottomSearchBtn">🔍 <span id="bottomSearchText">Cari · dj kekasih yang dulu hilang full lirik</span> <b>›</b></div>
+<div class="bottom-search" id="bottomSearchBtn">🔍 <span>Cari · dj kekasih yang dulu hilang full lirik</span> <b>›</b></div>
 <div class="bottomnav">
   <div class="item active" id="navHome"><div class="ic">🏠</div>Beranda</div>
   <div class="item" id="navExplore"><div class="ic">▦</div>Jelajahi</div>
@@ -104,41 +104,24 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
   <div class="item" id="navInbox"><div class="ic">💬</div>Kotak Masuk</div>
   <div class="item" id="navProfile"><div class="ic">👤</div>Saya</div>
 </div>
-
-<!-- HALAMAN PROFIL -->
 <div class="page" id="profilePage">
-  <div class="profile-head">
-    <div class="big-ava">K</div>
-    <h2 style="margin-top:10px">@kamu</h2>
-    <p style="color:#aaa;font-size:13px;margin-top:4px"><span id="profileCount">0</span> video • <span id="profileFollow">0</span> mengikuti</p>
-    <p style="font-size:13px;margin-top:8px;color:#ddd">Video upload-an lu, kesimpen permanen di HP lu 🔥</p>
-  </div>
+  <div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center"><button class="back-btn" onclick="closePages()">← Kembali</button><b>@kamu</b><span style="width:70px"></span></div>
+  <div class="profile-head"><div class="big-ava">K</div><h2 style="margin-top:10px">@kamu</h2><p style="color:#aaa;font-size:13px;margin-top:4px"><span id="profileCount">0</span> video • <span id="profileFollow">0</span> mengikuti</p><p style="font-size:13px;margin-top:8px;color:#ddd">Video upload-an lu, kesimpen permanen di HP lu 🔥</p></div>
   <div style="display:flex;justify-content:space-around;border-top:1px solid #222;border-bottom:1px solid #222;padding:12px;font-weight:700"><span style="border-bottom:2px solid #fff;padding-bottom:4px">🎬 Video Saya</span><span style="color:#777">❤️ Disukai</span></div>
   <div class="profile-grid" id="profileGrid"></div>
   <div id="profileEmpty" style="text-align:center;padding:30px;color:#777;display:none">Belum ada video.<br>Pencet + buat upload!</div>
 </div>
-
-<!-- HALAMAN SEARCH -->
 <div class="page" id="searchPage">
+  <div style="padding:10px 14px"><button class="back-btn" onclick="closePages()">← Kembali ke Beranda</button></div>
   <div class="search-bar"><input id="searchInput" placeholder="Cari video, judul, @user..."><button id="searchBtn">Cari</button></div>
   <div style="padding:0 14px 8px;color:#aaa;font-size:13px">🔥 Trending: anime, fyp, kekasih, dj</div>
   <div id="searchResults"></div>
 </div>
-
-<!-- SHEET KOMEN -->
-<div class="sheet" id="commentSheet">
-  <div class="sheet-box">
-    <div class="sheet-head"><span id="closeComment">✕</span><span id="commentCountTitle">0 Komentar</span></div>
-    <div class="sheet-body" id="commentList"></div>
-    <div class="comment-input"><input id="commentInput" placeholder="Tambahkan komentar..."><button id="sendComment">Kirim</button></div>
-  </div>
-</div>
-
+<div class="sheet" id="commentSheet"><div class="sheet-box"><div class="sheet-head"><span id="closeComment">✕</span><span id="commentCountTitle">0 Komentar</span></div><div class="sheet-body" id="commentList"></div><div class="comment-input"><input id="commentInput" placeholder="Tambahkan komentar..."><button id="sendComment">Kirim</button></div></div></div>
 <input type="file" id="fileInput" accept="video/*" style="display:none" multiple>
 <div id="uploadPopup"><div class="upload-box"><h3>Upload Video</h3><div class="upload-opt" id="optGaleri">🎬 <div>Dari Galeri<b><small>Pilih video dari HP lu - Tersimpan Permanen</small></b></div></div><div class="upload-opt" id="optKamera">📸 <div>Rekam Video<b><small>Buka kamera langsung</small></b></div></div><div class="upload-opt" id="optBatal" style="justify-content:center;background:#333">Batal</div></div></div>
 <div id="toast"></div>
 <div id="startScreen"><h1>Anime<span>-Tok</span> 🔥</h1><p>Tap di bawah buat masuk<br>Kalo ga tap, suaranya ga muncul</p><button id="startBtn">▶️ TAP BUAT NONTON</button></div>
-
 <script>
 const feed=document.getElementById('feed'), startScreen=document.getElementById('startScreen'), startBtn=document.getElementById('startBtn'), fileInput=document.getElementById('fileInput'), uploadBtn=document.getElementById('uploadBtn'), uploadPopup=document.getElementById('uploadPopup'), toast=document.getElementById('toast'), loadingEl=document.getElementById('loading');
 let db=null;
@@ -147,55 +130,26 @@ function dbAdd(file,name){ return new Promise((res,rej)=>{ const tx=db.transacti
 function dbGetAll(){ return new Promise((res,rej)=>{ const tx=db.transaction('videos','readonly'); const req=tx.objectStore('videos').getAll(); req.onsuccess=()=>res(req.result||[]); req.onerror=()=>rej(req.error); }); }
 function dbDelete(id){ return new Promise((res,rej)=>{ const tx=db.transaction('videos','readwrite'); tx.objectStore('videos').delete(id); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
 function showToast(t){ toast.textContent=t; toast.style.display='block'; setTimeout(()=>toast.style.display='none',2500); }
-
-// --- DATA LOKAL: KOMEN & FOLLOW ---
 let commentsData=JSON.parse(localStorage.getItem('animetok_comments')||'{}');
 let followsData=JSON.parse(localStorage.getItem('animetok_follows')||'{}');
 let likesData=JSON.parse(localStorage.getItem('animetok_likes')||'{}');
 function saveLocal(){ localStorage.setItem('animetok_comments',JSON.stringify(commentsData)); localStorage.setItem('animetok_follows',JSON.stringify(followsData)); localStorage.setItem('animetok_likes',JSON.stringify(likesData)); }
 function getKey(v){ return v.isLocal ? 'local_'+v.dbId : v.file; }
-
-let videos=[
-  {file:'video1.mp4',user:'@zeekitagawa',caption:'Video 1 🔊',likes:9900,comments:856, isLocal:false, dbId:null},
-  {file:'video2.mp4',user:'@zeekitagawa',caption:'Video 2 🔥',likes:8100,comments:421, isLocal:false, dbId:null},
-  {file:'video3.mp4',user:'@zeekitagawa',caption:'Video 3 🔥',likes:9700,comments:312, isLocal:false, dbId:null},
-];
+let videos=[{file:'video1.mp4',user:'@zeekitagawa',caption:'Video 1 🔊',likes:9900,comments:856,isLocal:false,dbId:null},{file:'video2.mp4',user:'@zeekitagawa',caption:'Video 2 🔥',likes:8100,comments:421,isLocal:false,dbId:null},{file:'video3.mp4',user:'@zeekitagawa',caption:'Video 3 🔥',likes:9700,comments:312,isLocal:false,dbId:null}];
 function formatNum(n){ if(n>=1000) return (n/1000).toFixed(1).replace('.0','')+'K'; return n; }
-let currentCommentVideo=null;
-let autoScroll=false;
-
+let currentCommentVideo=null; let autoScroll=false;
 function createPost(v){
-  const key=getKey(v);
-  const commentCount=(commentsData[key]?.length||0) + v.comments;
-  const isFollowed=!!followsData[v.user];
+  const key=getKey(v); const commentCount=(commentsData[key]?.length||0)+v.comments; const isFollowed=!!followsData[v.user];
   const div=document.createElement('div'); div.className='post'; div.dataset.video=v.file;
   const delBtn = v.isLocal ? `<div><div class="btn del">🗑️</div><div class="count">Hapus</div></div>` : '';
-  div.innerHTML=`
-    <div class="video-slot"></div>
-    <div class="top-tools">
-      <button class="tool-btn mute-btn">🔊 Suara: ON</button>
-      <button class="tool-btn auto-btn">⏭️ Auto: OFF</button>
-    </div>
-    <div class="big-heart">❤️</div><div class="pause-icon">⏸️</div><div class="progress"></div>
-    <div class="info"><h3>${v.user}</h3><p>${v.caption}<br><b>#anime #fyp</b></p></div>
-    <div class="side">
-      <div class="avatar ${isFollowed?'followed':''}">${v.user==='@kamu'?'K':'Z'}<div class="plus">${isFollowed?'✓':'+'}</div></div>
-      <div><div class="btn like-btn">❤️</div><div class="count like-count">${formatNum(v.likes)}</div></div>
-      <div><div class="btn comment-btn">💬</div><div class="count comment-count">${formatNum(commentCount)}</div></div>
-      <div><div class="btn">🔖</div><div class="count">0</div></div>
-      <div><div class="btn">↗️</div><div class="count">0</div></div>${delBtn}
-    </div>`;
+  div.innerHTML=`<div class="video-slot"></div><div class="top-tools"><button class="tool-btn mute-btn">🔊 Suara: ON</button><button class="tool-btn auto-btn">⏭️ Auto: OFF</button></div><div class="big-heart">❤️</div><div class="pause-icon">⏸️</div><div class="progress"></div><div class="info"><h3>${v.user}</h3><p>${v.caption}<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar ${isFollowed?'followed':''}">${v.user==='@kamu'?'K':'Z'}<div class="plus">${isFollowed?'✓':'+'}</div></div><div><div class="btn like-btn">❤️</div><div class="count like-count">${formatNum(v.likes)}</div></div><div><div class="btn comment-btn">💬</div><div class="count comment-count">${formatNum(commentCount)}</div></div><div><div class="btn">🔖</div><div class="count">0</div></div><div><div class="btn">↗️</div><div class="count">0</div></div>${delBtn}</div>`;
   const likeBtn=div.querySelector('.like-btn'); const likeCount=div.querySelector('.like-count'); const bigHeart=div.querySelector('.big-heart'); const pauseIcon=div.querySelector('.pause-icon');
-  let liked=!!likesData[key]; let base=v.likes;
-  if(liked) likeBtn.classList.add('liked');
+  let liked=!!likesData[key]; let base=v.likes; if(liked) likeBtn.classList.add('liked');
   function doLike(){ if(!liked){liked=true;likesData[key]=1;likeBtn.classList.add('liked');likeCount.textContent=formatNum(base+1);} saveLocal(); }
   likeBtn.addEventListener('click',(e)=>{e.stopPropagation(); if(liked){liked=false;delete likesData[key];likeBtn.classList.remove('liked');likeCount.textContent=formatNum(base);} else doLike(); saveLocal();});
-  // FOLLOW
   const ava=div.querySelector('.avatar');
   ava.addEventListener('click',(e)=>{ e.stopPropagation(); if(followsData[v.user]){ delete followsData[v.user]; ava.classList.remove('followed'); ava.querySelector('.plus').textContent='+'; showToast('Berhenti mengikuti '+v.user); } else { followsData[v.user]=1; ava.classList.add('followed'); ava.querySelector('.plus').textContent='✓'; showToast('Mengikuti '+v.user+' ✅'); } saveLocal(); updateProfileCount(); });
-  // KOMEN
   div.querySelector('.comment-btn').addEventListener('click',(e)=>{ e.stopPropagation(); openComments(v); });
-  // MUTE & AUTO per post
   const muteBtn=div.querySelector('.mute-btn'), autoBtn=div.querySelector('.auto-btn');
   function refreshTools(){ muteBtn.textContent = soundOn ? '🔊 Suara: ON' : '🔇 Suara: OFF'; muteBtn.classList.toggle('on',!soundOn); autoBtn.textContent = autoScroll ? '⏭️ Auto: ON' : '⏭️ Auto: OFF'; autoBtn.classList.toggle('on',autoScroll); }
   refreshTools();
@@ -209,13 +163,11 @@ function createPost(v){
 }
 function renderAll(){ feed.innerHTML=''; videos.forEach(v=> feed.appendChild(createPost(v))); refreshPosts(); }
 let posts=[]; function refreshPosts(){ posts=document.querySelectorAll('.post'); }
-
 const video=document.createElement('video'); video.playsInline=true; video.preload='auto'; video.muted=true; video.volume=1; video.setAttribute('playsinline',''); video.loop=false; document.body.appendChild(video);
 video.addEventListener('loadedmetadata',()=>{ const r=video.videoWidth/video.videoHeight; video.style.objectFit = r < 0.8 ? 'cover' : 'contain'; });
-// AUTO-SCROLL: kalo video abis, loncat ke bawah
 video.addEventListener('ended',()=>{ if(autoScroll){ let next=currentIndex+1; if(next>=posts.length) next=0; feed.scrollTo({top:next*window.innerHeight, behavior:'smooth'}); setTimeout(()=>showVideo(next),400); } else { video.currentTime=0; video.play(); } });
 let soundOn=false,started=false,currentIndex=0,currentSrc='';
-function applySound(){ if(soundOn){video.muted=false;video.volume=1;video.removeAttribute('muted');} else video.muted=true; }
+function applySound(){ if(soundOn){video.muted=false;video.volume=1;video.removeAttribute('muted');} else {video.muted=true;video.volume=0;} }
 setInterval(()=>{ if(soundOn && video.muted){video.muted=false;video.volume=1;} },200);
 function showVideo(i){ if(i<0)i=0; if(i>=posts.length)i=posts.length-1; currentIndex=i; const p=posts[i]; if(!p) return; p.querySelector('.video-slot').appendChild(video); const src=p.dataset.video; if(currentSrc!==src){currentSrc=src;video.src=src;video.load();} applySound(); video.currentTime=0; video.play().catch(()=>{}); }
 function startApp(){ if(started)return; started=true; soundOn=true; startScreen.style.display='none'; applySound(); video.play().then(()=>{setTimeout(applySound,50);setTimeout(applySound,200);}).catch(()=>{}); }
@@ -223,66 +175,33 @@ startBtn.addEventListener('click',startApp); startScreen.addEventListener('click
 video.addEventListener('timeupdate',()=>{ if(!video.duration)return; const bar=posts[currentIndex]?.querySelector('.progress'); if(bar) bar.style.width=(video.currentTime/video.duration*100)+'%'; });
 document.querySelectorAll('#tabs span').forEach(t=>{ t.addEventListener('click',()=>{ document.querySelectorAll('#tabs span').forEach(x=>x.classList.remove('active')); t.classList.add('active'); }); });
 let scrollTimer; feed.addEventListener('scroll',()=>{ clearTimeout(scrollTimer); scrollTimer=setTimeout(()=>{ let idx=Math.round(feed.scrollTop/window.innerHeight); if(idx!==currentIndex) showVideo(idx); },80); });
-
-// --- KOMEN ---
-function openComments(v){
-  currentCommentVideo=v;
-  const key=getKey(v);
-  const list=document.getElementById('commentList');
-  const arr=commentsData[key]||[];
-  document.getElementById('commentCountTitle').textContent=(arr.length+v.comments)+' Komentar';
-  list.innerHTML = arr.length ? '' : '<p style="text-align:center;color:#777;padding:20px">Belum ada komentar.<br>Jadi yang pertama komen! 👇</p>';
-  arr.forEach(c=>{ const d=document.createElement('div'); d.className='comment-item'; d.innerHTML=`<div class="comment-ava">K</div><div><b>@kamu • ${c.time}</b><p></p></div>`; d.querySelector('p').textContent=c.text; list.appendChild(d); });
-  list.scrollTop=list.scrollHeight;
-  document.getElementById('commentSheet').classList.add('show');
-}
+function openComments(v){ currentCommentVideo=v; const key=getKey(v); const list=document.getElementById('commentList'); const arr=commentsData[key]||[]; document.getElementById('commentCountTitle').textContent=(arr.length+v.comments)+' Komentar'; list.innerHTML = arr.length ? '' : '<p style="text-align:center;color:#777;padding:20px">Belum ada komentar.<br>Jadi yang pertama komen! 👇</p>'; arr.forEach(c=>{ const d=document.createElement('div'); d.className='comment-item'; d.innerHTML=`<div class="comment-ava">K</div><div><b>@kamu • ${c.time}</b><p></p></div>`; d.querySelector('p').textContent=c.text; list.appendChild(d); }); list.scrollTop=list.scrollHeight; document.getElementById('commentSheet').classList.add('show'); }
 document.getElementById('closeComment').addEventListener('click',()=>document.getElementById('commentSheet').classList.remove('show'));
 document.getElementById('commentSheet').addEventListener('click',(e)=>{ if(e.target.id==='commentSheet') e.currentTarget.classList.remove('show'); });
-document.getElementById('sendComment').addEventListener('click',()=>{
-  const inp=document.getElementById('commentInput'); const txt=inp.value.trim(); if(!txt||!currentCommentVideo) return;
-  const key=getKey(currentCommentVideo); if(!commentsData[key]) commentsData[key]=[];
-  commentsData[key].push({text:txt, time:'baru saja'}); saveLocal(); inp.value=''; openComments(currentCommentVideo); renderAll(); showVideo(currentIndex); showToast('Komentar terkirim! 💬');
-});
+document.getElementById('sendComment').addEventListener('click',()=>{ const inp=document.getElementById('commentInput'); const txt=inp.value.trim(); if(!txt||!currentCommentVideo) return; const key=getKey(currentCommentVideo); if(!commentsData[key]) commentsData[key]=[]; commentsData[key].push({text:txt, time:'baru saja'}); saveLocal(); inp.value=''; openComments(currentCommentVideo); renderAll(); showVideo(currentIndex); showToast('Komentar terkirim! 💬'); });
 document.getElementById('commentInput').addEventListener('keydown',(e)=>{ if(e.key==='Enter') document.getElementById('sendComment').click(); });
-
-// --- PROFILE & SEARCH & NAV ---
 function updateProfileCount(){ document.getElementById('profileFollow').textContent=Object.keys(followsData).length; }
 function openProfile(){
+  video.pause();
   document.getElementById('profilePage').classList.add('show'); document.getElementById('searchPage').classList.remove('show');
   const mine=videos.filter(v=>v.isLocal);
   document.getElementById('profileCount').textContent=mine.length; updateProfileCount();
   const grid=document.getElementById('profileGrid'); grid.innerHTML='';
   document.getElementById('profileEmpty').style.display=mine.length?'none':'block';
-  mine.forEach((v,idx)=>{
-    const d=document.createElement('div'); d.className='thumb'; d.innerHTML='🎬<span>'+v.caption.slice(0,14)+'</span>';
-    d.addEventListener('click',()=>{ closePages(); const realIdx=videos.indexOf(v); feed.scrollTo({top:realIdx*window.innerHeight,behavior:'smooth'}); setTimeout(()=>showVideo(realIdx),300); });
-    grid.appendChild(d);
-  });
+  mine.forEach((v,idx)=>{ const d=document.createElement('div'); d.className='thumb'; d.innerHTML='🎬<span>'+v.caption.slice(0,14)+'</span>'; d.addEventListener('click',()=>{ closePages(); const realIdx=videos.indexOf(v); feed.scrollTo({top:realIdx*window.innerHeight,behavior:'smooth'}); setTimeout(()=>showVideo(realIdx),300); }); grid.appendChild(d); });
   setNav('profile');
 }
 function openSearch(){
+  video.pause();
   document.getElementById('searchPage').classList.add('show'); document.getElementById('profilePage').classList.remove('show');
   doSearch(''); setNav('search');
 }
-function closePages(){ document.getElementById('profilePage').classList.remove('show'); document.getElementById('searchPage').classList.remove('show'); setNav('home'); }
-function setNav(which){
-  document.querySelectorAll('.bottomnav .item').forEach(x=>x.classList.remove('active'));
-  if(which==='home') document.getElementById('navHome').classList.add('active');
-  if(which==='profile') document.getElementById('navProfile').classList.add('active');
-  if(which==='search') document.getElementById('navExplore').classList.add('active');
+function closePages(){
+  document.getElementById('profilePage').classList.remove('show'); document.getElementById('searchPage').classList.remove('show'); setNav('home');
+  if(started){ video.play().catch(()=>{}); }
 }
-function doSearch(q){
-  const res=document.getElementById('searchResults'); const query=q.toLowerCase().trim();
-  const filtered = !query ? videos : videos.filter(v=> (v.caption+v.user).toLowerCase().includes(query));
-  res.innerHTML = filtered.length ? '' : '<p style="text-align:center;color:#777;padding:30px">Gak ketemu, jir 😭<br>Coba kata lain</p>';
-  filtered.forEach(v=>{
-    const d=document.createElement('div'); d.className='search-result';
-    d.innerHTML=`<div class="s-thumb">🎬</div><div><b>${v.user}</b><div style="color:#ddd;font-size:14px"></div><div style="color:#888;font-size:12px">${formatNum(v.likes)} suka • ${v.isLocal?'Video Saya':'Video Bawaan'}</div></div>`;
-    d.querySelector('div div').textContent=v.caption;
-    d.addEventListener('click',()=>{ closePages(); const idx=videos.indexOf(v); feed.scrollTo({top:idx*window.innerHeight,behavior:'smooth'}); setTimeout(()=>showVideo(idx),300); });
-    res.appendChild(d);
-  });
-}
+function setNav(which){ document.querySelectorAll('.bottomnav .item').forEach(x=>x.classList.remove('active')); if(which==='home') document.getElementById('navHome').classList.add('active'); if(which==='profile') document.getElementById('navProfile').classList.add('active'); if(which==='search') document.getElementById('navExplore').classList.add('active'); }
+function doSearch(q){ const res=document.getElementById('searchResults'); const query=q.toLowerCase().trim(); const filtered = !query ? videos : videos.filter(v=> (v.caption+v.user).toLowerCase().includes(query)); res.innerHTML = filtered.length ? '' : '<p style="text-align:center;color:#777;padding:30px">Gak ketemu, jir 😭<br>Coba kata lain</p>'; filtered.forEach(v=>{ const d=document.createElement('div'); d.className='search-result'; d.innerHTML=`<div class="s-thumb">🎬</div><div><b>${v.user}</b><div style="color:#ddd;font-size:14px"></div><div style="color:#888;font-size:12px">${formatNum(v.likes)} suka • ${v.isLocal?'Video Saya':'Video Bawaan'}</div></div>`; d.querySelector('div div').textContent=v.caption; d.addEventListener('click',()=>{ closePages(); const idx=videos.indexOf(v); feed.scrollTo({top:idx*window.innerHeight,behavior:'smooth'}); setTimeout(()=>showVideo(idx),300); }); res.appendChild(d); }); }
 document.getElementById('navProfile').addEventListener('click',openProfile);
 document.getElementById('navHome').addEventListener('click',closePages);
 document.getElementById('navExplore').addEventListener('click',openSearch);
@@ -291,27 +210,13 @@ document.getElementById('searchIconTop').addEventListener('click',openSearch);
 document.getElementById('bottomSearchBtn').addEventListener('click',openSearch);
 document.getElementById('searchBtn').addEventListener('click',()=>doSearch(document.getElementById('searchInput').value));
 document.getElementById('searchInput').addEventListener('input',(e)=>doSearch(e.target.value));
-
-// --- UPLOAD PERMANEN ---
 uploadBtn.addEventListener('click',()=>{ uploadPopup.classList.add('show'); });
 document.getElementById('optBatal').addEventListener('click',()=>{ uploadPopup.classList.remove('show'); });
 uploadPopup.addEventListener('click',(e)=>{ if(e.target===uploadPopup) uploadPopup.classList.remove('show'); });
 document.getElementById('optGaleri').addEventListener('click',()=>{ uploadPopup.classList.remove('show'); fileInput.removeAttribute('capture'); fileInput.click(); });
 document.getElementById('optKamera').addEventListener('click',()=>{ uploadPopup.classList.remove('show'); fileInput.setAttribute('capture','environment'); fileInput.click(); });
-fileInput.addEventListener('change', async ()=>{
-  const files=[...fileInput.files]; if(!files.length) return;
-  showToast('Menyimpan video... ⏳');
-  for(const file of files){ await dbAdd(file, file.name); }
-  await loadSavedVideos(); renderAll(); feed.scrollTop=0; showVideo(0);
-  showToast('Video tersimpan permanen! ✅'); fileInput.value='';
-});
-async function loadSavedVideos(){
-  try{
-    const saved=await dbGetAll(); videos=videos.filter(v=>!v.isLocal);
-    saved.sort((a,b)=>b.date-a.date);
-    saved.forEach(s=>{ const url=URL.createObjectURL(s.file); videos.unshift({file:url, user:'@kamu', caption:s.name.replace(/\.[^/.]+$/,'')+' ✨', likes:0, comments:0, isLocal:true, dbId:s.id}); });
-  }catch(e){ console.log('DB error',e); }
-}
+fileInput.addEventListener('change', async ()=>{ const files=[...fileInput.files]; if(!files.length) return; showToast('Menyimpan video... ⏳'); for(const file of files){ await dbAdd(file, file.name); } await loadSavedVideos(); renderAll(); feed.scrollTop=0; showVideo(0); showToast('Video tersimpan permanen! ✅'); fileInput.value=''; });
+async function loadSavedVideos(){ try{ const saved=await dbGetAll(); videos=videos.filter(v=>!v.isLocal); saved.sort((a,b)=>b.date-a.date); saved.forEach(s=>{ const url=URL.createObjectURL(s.file); videos.unshift({file:url, user:'@kamu', caption:s.name.replace(/\.[^/.]+$/,'')+' ✨', likes:0, comments:0, isLocal:true, dbId:s.id}); }); }catch(e){ console.log('DB error',e); } }
 (async ()=>{ await openDB(); await loadSavedVideos(); renderAll(); loadingEl.style.display='none'; showVideo(0); })();
 </script>
 </body>
