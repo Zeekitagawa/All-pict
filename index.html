@@ -5,95 +5,143 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>All-pict</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,sans-serif}
 body{background:#fff;padding-bottom:110px}
 header{position:sticky;top:0;z-index:10;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #f0f0f0}
 header button{width:40px;height:40px;border-radius:50%;border:0;background:#111;color:#fff;font-size:22px;cursor:pointer}
 header button.chat{background:#f2f2f2;color:#111;font-size:18px}
-header h1{font-size:22px;letter-spacing:-.5px}
-header h1 span{color:#ff3b30}
-.tabs{display:flex;gap:8px;padding:12px 16px}
-.tabs button{border:0;background:#f2f2f2;padding:8px 16px;border-radius:999px;font-weight:600}
+header h1{font-size:22px} header h1 span{color:#ff3b30}
+.tabs{display:flex;gap:8px;padding:12px 16px;overflow:auto}
+.tabs button{border:0;background:#f2f2f2;padding:8px 16px;border-radius:999px;font-weight:600;white-space:nowrap}
 .tabs button.active{background:#111;color:#fff}
 .masonry{columns:2;column-gap:10px;padding:0 10px}
-.card{break-inside:avoid;margin-bottom:10px;border-radius:16px;overflow:hidden;background:#f5f5f5;position:relative;cursor:pointer}
+.card{break-inside:avoid;margin-bottom:10px;border-radius:16px;overflow:hidden;background:#f5f5f5;position:relative}
 .card img{width:100%;display:block}
 .card .info{display:flex;align-items:center;gap:6px;padding:8px}
-.card .ava{width:24px;height:24px;border-radius:50%;background:#ff3b30;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
-.card .like{position:absolute;left:8px;bottom:44px;background:rgba(0,0,0,.55);color:#fff;padding:4px 8px;border-radius:999px;font-size:12px}
-.card .dots{margin-left:auto}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#111;color:#fff;display:flex;gap:4px;padding:6px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:20}
-nav button{border:0;background:transparent;color:#aaa;padding:10px 18px;border-radius:999px;font-size:15px;cursor:pointer}
+.card .ava{width:26px;height:26px;border-radius:50%;background:#ff3b30;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;overflow:hidden}
+.card .ava img{width:100%;height:100%;object-fit:cover}
+.card .like{position:absolute;left:8px;bottom:46px;background:rgba(0,0,0,.6);color:#fff;padding:4px 9px;border-radius:999px;font-size:12px;cursor:pointer}
+.card .del{margin-left:auto;cursor:pointer}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#111;display:flex;gap:4px;padding:6px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:20}
+nav button{border:0;background:transparent;color:#aaa;padding:10px 18px;border-radius:999px;font-size:15px}
 nav button.active{background:#fff;color:#111;font-weight:700}
 #searchBar{display:none;padding:0 16px 12px}
 #searchBar input{width:100%;padding:12px 16px;border-radius:999px;border:1px solid #eee;background:#f6f6f6;outline:none}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px;padding-bottom:30px}
+.sheet input,.sheet button{width:100%;padding:13px;margin-top:10px;border-radius:12px;border:1px solid #eee;font-size:15px}
+.sheet button{background:#111;color:#fff;border:0;font-weight:700}
+.profileHead{text-align:center;padding:20px}
+.profileHead img{width:90px;height:90px;border-radius:50%;object-fit:cover;background:#eee}
 </style>
 </head>
 <body>
 
 <header>
-  <button onclick="tambahFoto()">+</button>
+  <button onclick="document.getElementById('fileInput').click()">+</button>
   <h1>All<span>-pict</span></h1>
-  <button class="chat" onclick="alert('Chat belum aktif')">💬</button>
+  <button class="chat" onclick="alert('Chat masih coming soon 💬')">💬</button>
 </header>
+<input type="file" id="fileInput" accept="image/*" hidden onchange="uploadFile(event)">
 
-<div class="tabs">
-  <button class="active">Semua</button>
-  <button onclick="alert('Fitur filter menyusul')">Anime</button>
-  <button onclick="alert('Fitur filter menyusul')">Aesthetic</button>
+<div class="tabs" id="tabs">
+  <button class="active" onclick="setFilter('Semua',this)">Semua</button>
+  <button onclick="setFilter('Anime',this)">Anime</button>
+  <button onclick="setFilter('Aesthetic',this)">Aesthetic</button>
+  <button onclick="setFilter('Kamu',this)">Punya Kamu</button>
 </div>
 
-<div id="searchBar"><input id="cari" placeholder="Cari foto..." oninput="filterFoto()"></div>
+<div id="searchBar"><input id="cari" placeholder="Cari foto / nama..." oninput="render()"></div>
+
+<div id="profileView" style="display:none">
+  <div class="profileHead">
+    <img id="profImg" src="https://picsum.photos/200/200?random=99">
+    <h2 id="profName" style="margin-top:10px">Zee Kitagawa</h2>
+    <p style="color:#888">@zeekitagawa • <span id="profCount">0</span> foto</p>
+    <button onclick="editProfil()" style="margin-top:12px;padding:10px 20px;border-radius:999px;border:0;background:#111;color:#fff">Edit Profil</button>
+  </div>
+</div>
 
 <div class="masonry" id="feed"></div>
 
 <nav>
   <button class="active" id="btnHome" onclick="showHome()">🏠 Home</button>
   <button id="btnSearch" onclick="showSearch()">🔍 Cari</button>
-  <button onclick="alert('Profil kamu: @zeekitagawa')">👤 Profil</button>
+  <button id="btnProfil" onclick="showProfil()">👤 Profil</button>
 </nav>
 
+<div class="modal" id="modalUpload">
+  <div class="sheet">
+    <h3>Tambah Foto Baru</h3>
+    <input id="upJudul" placeholder="Judul / nama (contoh: Gojo)">
+    <input id="upKategori" placeholder="Kategori: Anime / Aesthetic">
+    <input id="upLink" placeholder="Atau tempel link gambar...">
+    <button onclick="simpanLink()">Simpan dari Link</button>
+    <button onclick="document.getElementById('fileInput').click()">Pilih dari Galeri HP</button>
+    <button onclick="tutupModal()" style="background:#f2f2f2;color:#111">Batal</button>
+  </div>
+</div>
+
+<div class="modal" id="modalProfil">
+  <div class="sheet">
+    <h3>Edit Profil</h3>
+    <input id="editNama" placeholder="Nama kamu">
+    <input id="editFoto" placeholder="Link foto profil">
+    <button onclick="simpanProfil()">Simpan Profil</button>
+    <button onclick="tutupModal()" style="background:#f2f2f2;color:#111">Batal</button>
+  </div>
+</div>
+
 <script>
-let data = [
-  {img:"https://picsum.photos/400/550?random=1",user:"Ayu",like:120},
-  {img:"https://picsum.photos/400/350?random=2",user:"Raka",like:89},
-  {img:"https://picsum.photos/400/600?random=3",user:"Mia",like:210},
-  {img:"https://picsum.photos/400/420?random=4",user:"Zee",like:45},
-  {img:"https://picsum.photos/400/500?random=5",user:"Nara",like:300},
-  {img:"https://picsum.photos/400/380?random=6",user:"Kiko",like:67},
+let defaultData=[
+ {img:"https://images.unsplash.com/photo-1541562232579-512a21360020?w=400",user:"Zee",judul:"Gojo Vibes",kat:"Anime",like:342},
+ {img:"https://images.unsplash.com/photo-1578632767115-351597cf2477?w=400",user:"Ayu",judul:"Anime Girl",kat:"Anime",like:210},
+ {img:"https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400",user:"Raka",judul:"Neon City",kat:"Aesthetic",like:189},
+ {img:"https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400",user:"Mia",judul:"Portrait",kat:"Aesthetic",like:120},
+ {img:"https://images.unsplash.com/photo-1493863641943-9b68992a8d07?w=400",user:"Nara",judul:"Kamera",kat:"Aesthetic",like:98},
+ {img:"https://images.unsplash.com/photo-1613376023733-0a73315d9b1b?w=400",user:"Kiko",judul:"Anime Art",kat:"Anime",like:450},
 ];
-function render(list){
-  document.getElementById('feed').innerHTML = list.map((p,i)=>`
-  <div class="card" onclick="like(${i})">
-    <img src="${p.img}">
-    <div class="like">❤️ ${p.like}</div>
-    <div class="info"><div class="ava">${p.user[0]}</div><b>${p.user}</b><span class="dots">...</span></div>
-  </div>`).join('');
+let data = JSON.parse(localStorage.getItem('allpict_data')||'null') || defaultData;
+let profil = JSON.parse(localStorage.getItem('allpict_profil')||'null') || {nama:"Zee Kitagawa",foto:"https://picsum.photos/200/200?random=99"};
+let filter='Semua';
+function save(){ localStorage.setItem('allpict_data',JSON.stringify(data)); localStorage.setItem('allpict_profil',JSON.stringify(profil)); }
+function setFilter(f,el){ filter=f; document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); el.classList.add('active'); render(); }
+function render(){
+  let q=(document.getElementById('cari')?.value||'').toLowerCase();
+  let list=data.filter(p=>{
+    if(filter!=='Semua' && filter!=='Kamu' && p.kat!==filter) return false;
+    if(filter==='Kamu' && p.user!=='Kamu') return false;
+    if(q && !(p.judul+' '+p.user).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('feed').innerHTML=list.map((p,i)=>{
+    let idx=data.indexOf(p);
+    return `<div class="card"><img src="${p.img}"><div class="like" onclick="like(${idx})">❤️ ${p.like} • ${p.judul}</div><div class="info"><div class="ava">${p.user[0]}</div><b>${p.user}</b><span class="del" onclick="hapus(${idx})">🗑️</span></div></div>`
+  }).join('');
+  document.getElementById('profCount').innerText=data.filter(p=>p.user==='Kamu').length;
+  document.getElementById('profName').innerText=profil.nama;
+  document.getElementById('profImg').src=profil.foto;
 }
-function like(i){ data[i].like++; render(data); }
-function tambahFoto(){
-  let url = prompt("Tempel link foto (URL gambar):");
-  if(!url) return;
-  data.unshift({img:url,user:"Kamu",like:0});
-  render(data);
+function like(i){ data[i].like++; save(); render(); }
+function hapus(i){ if(confirm('Hapus foto ini?')){ data.splice(i,1); save(); render(); } }
+function uploadFile(e){
+  let f=e.target.files[0]; if(!f) return;
+  let r=new FileReader(); r.onload=()=>{ data.unshift({img:r.result,user:"Kamu",judul:document.getElementById('upJudul').value||"Foto Kamu",kat:"Anime",like:0}); save(); render(); tutupModal(); alert('Berhasil di-upload & tersimpan!'); }; r.readAsDataURL(f);
 }
-function showSearch(){
-  document.getElementById('searchBar').style.display='block';
-  document.getElementById('btnSearch').classList.add('active');
-  document.getElementById('btnHome').classList.remove('active');
-  document.getElementById('cari').focus();
+function simpanLink(){
+  let url=document.getElementById('upLink').value; if(!url) return alert('Isi link dulu');
+  data.unshift({img:url,user:"Kamu",judul:document.getElementById('upJudul').value||"Foto Kamu",kat:document.getElementById('upKategori').value||"Anime",like:0});
+  save(); render(); tutupModal();
 }
-function showHome(){
-  document.getElementById('searchBar').style.display='none';
-  document.getElementById('btnHome').classList.add('active');
-  document.getElementById('btnSearch').classList.remove('active');
-  render(data);
-}
-function filterFoto(){
-  let q = document.getElementById('cari').value.toLowerCase();
-  render(data.filter(p=>p.user.toLowerCase().includes(q)));
-}
-render(data);
+function tutupModal(){ document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open')); }
+function showHome(){ document.getElementById('profileView').style.display='none'; document.getElementById('feed').style.display='block'; document.getElementById('searchBar').style.display='none'; setActive('btnHome'); }
+function showSearch(){ document.getElementById('profileView').style.display='none'; document.getElementById('feed').style.display='block'; document.getElementById('searchBar').style.display='block'; setActive('btnSearch'); document.getElementById('cari').focus(); }
+function showProfil(){ document.getElementById('profileView').style.display='block'; document.getElementById('searchBar').style.display='none'; filter='Kamu'; render(); setActive('btnProfil'); }
+function setActive(id){ ['btnHome','btnSearch','btnProfil'].forEach(b=>document.getElementById(b).classList.remove('active')); document.getElementById(id).classList.add('active'); }
+function editProfil(){ document.getElementById('editNama').value=profil.nama; document.getElementById('editFoto').value=profil.foto; document.getElementById('modalProfil').classList.add('open'); }
+function simpanProfil(){ profil.nama=document.getElementById('editNama').value||profil.nama; profil.foto=document.getElementById('editFoto').value||profil.foto; save(); render(); tutupModal(); }
+render();
 </script>
 </body>
 </html>
