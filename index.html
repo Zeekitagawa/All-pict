@@ -3,221 +3,184 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Anime-Tok</title>
+<title>Poto-Tok - Cari Foto</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
-.topbar{position:fixed;top:0;left:0;right:0;z-index:100;height:48px;background:#000;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:2px solid #111}
-.topbar .live{font-size:18px;font-weight:900;white-space:nowrap}
-.topbar .live i{display:block;font-style:normal;font-size:9px;background:#ff2d55;color:#fff;text-align:center;border-radius:3px;padding:1px 0;margin-top:1px}
-.tabs{display:flex;gap:14px;flex:1;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
-.tabs::-webkit-scrollbar{display:none}
-.tabs span{font-size:16px;font-weight:700;color:#aaa;cursor:pointer;padding:2px 0}
-.tabs span.active{color:#fff;border-bottom:2px solid #fff}
-.search-icon{font-size:22px;cursor:pointer}
-.feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
-.feed::-webkit-scrollbar{display:none}
-.post{height:100vh;width:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000;overflow:hidden;border-bottom:8px solid #000}
-.video-slot{position:absolute;left:0;right:0;top:48px;bottom:112px;background:#000;display:flex;align-items:center;justify-content:center}
-.video-slot video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
-.info{position:absolute;left:14px;bottom:125px;z-index:30;right:80px;text-shadow:0 2px 8px #000}
-.info h3{font-size:18px}
-.info p{font-size:14px;opacity:.9;margin-top:5px;line-height:1.4}
-.info b{color:#ff2d55}
-.side{position:absolute;right:10px;bottom:200px;z-index:30;display:flex;flex-direction:column;gap:14px;align-items:center}
-.btn{width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer}
-.btn.liked{background:#ff2d55;border-color:#ff2d55}
-.btn.del{background:rgba(255,45,85,.8);border-color:#ff2d55;font-size:18px}
-.avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(45deg,#ff2d55,#25F4EE);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;border:2px solid #fff;position:relative;cursor:pointer}
-.avatar .plus{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);background:#ff2d55;width:20px;height:20px;border-radius:50%;font-size:14px;display:flex;align-items:center;justify-content:center;border:2px solid #000}
-.avatar.followed .plus{background:#fff;color:#000}
-.count{font-size:11px;text-align:center;margin-top:2px;font-weight:bold;text-shadow:0 1px 5px #000}
-.progress{position:absolute;bottom:112px;left:0;height:3px;background:#ff2d55;z-index:40;width:0%}
-.big-heart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0);font-size:90px;z-index:50;pointer-events:none;transition:.3s}
-.big-heart.show{transform:translate(-50%,-50%) scale(1.2)}
-.pause-icon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:60px;z-index:50;pointer-events:none;opacity:0;transition:.2s}
-.pause-icon.show{opacity:.8}
-.top-tools{position:absolute;right:10px;top:58px;z-index:40;display:flex;gap:8px}
-.tool-btn{background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.5);color:#fff;padding:6px 10px;border-radius:999px;font-size:12px;cursor:pointer}
-.tool-btn.on{background:#ff2d55;border-color:#ff2d55}
-.bottom-search{position:fixed;left:0;right:0;bottom:54px;z-index:100;height:58px;background:#000;display:flex;align-items:center;gap:8px;padding:0 12px;border-top:2px solid #111;border-bottom:1px solid #111;font-size:14px;color:#fff;cursor:pointer}
-.bottom-search span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bottom-search b{margin-left:auto;font-weight:400;font-size:18px}
-.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:100;height:54px;background:#000;display:flex;justify-content:space-around;align-items:center;padding:0;border-top:2px solid #111}
-.bottomnav .item{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;color:#aaa;cursor:pointer}
+body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow-x:hidden}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:100;height:56px;background:#000;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid #222}
+.topbar h1{font-size:22px;font-weight:900;white-space:nowrap}
+.topbar h1 span{color:#ff2d55}
+.search-box{flex:1;background:#222;border-radius:999px;display:flex;align-items:center;padding:0 12px;height:38px}
+.search-box input{flex:1;background:transparent;border:none;color:#fff;outline:none;font-size:14px;margin-left:6px}
+.chips{position:fixed;top:56px;left:0;right:0;z-index:99;background:#000;display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:#222;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.chip.active{background:#fff;color:#000}
+.grid{columns:2;column-gap:8px;padding:76px 8px 80px 8px}
+.pin{break-inside:avoid;margin-bottom:8px;border-radius:14px;overflow:hidden;position:relative;background:#222;cursor:pointer}
+.pin img{width:100%;display:block}
+.pin-info{position:absolute;left:0;right:0;bottom:0;padding:20px 8px 8px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.pin-info b{font-size:13px;display:block}
+.pin-info span{font-size:11px;color:#ccc}
+.save-btn{position:absolute;top:8px;right:8px;background:#ff2d55;color:#fff;border:none;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:900;display:none}
+.pin:hover .save-btn{display:block}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:100;height:60px;background:#000;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #222}
+.bottomnav .item{display:flex;flex-direction:column;align-items:center;font-size:11px;color:#aaa;cursor:pointer}
 .bottomnav .item.active{color:#fff}
-.bottomnav .item .ic{font-size:22px}
-.bottomnav .plus-btn{background:#fff;color:#000;border-radius:8px;padding:2px 10px;font-size:20px;font-weight:900;border-left:4px solid #25F4EE;border-right:4px solid #ff2d55}
-#startScreen{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
-#startScreen h1{font-size:32px}
-#startScreen h1 span{color:#ff2d55}
-#startScreen p{opacity:.8;font-size:14px;line-height:1.5}
-#startBtn{background:#ff2d55;color:#fff;border:none;padding:16px 32px;border-radius:999px;font-weight:900;font-size:18px}
-#uploadPopup{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center}
-#uploadPopup.show{display:flex}
-.upload-box{background:#1a1a1a;width:100%;border-radius:20px 20px 0 0;padding:20px;padding-bottom:30px}
-.upload-box h3{text-align:center;margin-bottom:16px}
-.upload-opt{background:#2a2a2a;padding:16px;border-radius:12px;margin-bottom:10px;display:flex;align-items:center;gap:12px;font-size:16px;cursor:pointer}
-.upload-opt small{display:block;font-size:12px;color:#aaa}
-#toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:999px;font-weight:700;z-index:500;display:none;font-size:14px;white-space:nowrap}
-#loading{position:fixed;inset:0;z-index:250;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
-.spinner{width:40px;height:40px;border:4px solid #333;border-top:4px solid #ff2d55;border-radius:50%;animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.sheet{position:fixed;inset:0;z-index:350;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
-.sheet.show{display:flex}
-.sheet-box{background:#111;width:100%;max-height:75vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden}
-.sheet-head{padding:14px;text-align:center;font-weight:900;border-bottom:1px solid #222;position:relative}
-.sheet-head span{position:absolute;right:14px;top:12px;cursor:pointer;font-size:18px}
-.sheet-body{overflow-y:auto;padding:14px;flex:1}
-.comment-item{display:flex;gap:10px;margin-bottom:14px}
-.comment-ava{width:36px;height:36px;border-radius:50%;background:#ff2d55;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
-.comment-item b{font-size:13px}
-.comment-item p{font-size:14px;margin-top:2px;color:#ddd}
-.comment-input{display:flex;gap:8px;padding:10px;border-top:1px solid #222;background:#111}
-.comment-input input{flex:1;background:#222;border:none;color:#fff;padding:12px;border-radius:999px;outline:none}
-.comment-input button{background:#ff2d55;color:#fff;border:none;padding:0 16px;border-radius:999px;font-weight:900}
-/* INI YANG GUA BENERIN: DARI 150 JADI 90 BIAR NAV BAWAH BISA DIPENCET */
-.page{position:fixed;inset:0;z-index:90;background:#000;display:none;flex-direction:column;padding-top:48px;padding-bottom:112px;overflow-y:auto}
+.bottomnav .ic{font-size:22px}
+.plus-btn{background:#fff;color:#000;border-radius:10px;padding:2px 12px;font-size:20px;font-weight:900}
+.page{position:fixed;inset:0;z-index:200;background:#000;display:none;flex-direction:column;overflow-y:auto}
 .page.show{display:flex}
-.profile-head{text-align:center;padding:20px}
-.profile-head .big-ava{width:90px;height:90px;border-radius:50%;background:linear-gradient(45deg,#ff2d55,#25F4EE);margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;border:3px solid #fff}
-.profile-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:2px}
-.profile-grid .thumb{background:#222;aspect-ratio:9/16;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;position:relative;overflow:hidden}
-.profile-grid .thumb span{position:absolute;bottom:6px;left:6px;font-size:11px;background:rgba(0,0,0,.6);padding:2px 6px;border-radius:999px}
-.search-bar{display:flex;gap:8px;padding:12px}
-.search-bar input{flex:1;background:#222;border:none;color:#fff;padding:12px;border-radius:999px;outline:none}
-.search-bar button{background:#ff2d55;color:#fff;border:none;padding:0 16px;border-radius:999px;font-weight:900}
-.search-result{display:flex;gap:12px;padding:12px;border-bottom:1px solid #111;cursor:pointer;align-items:center}
-.search-result .s-thumb{width:60px;height:90px;background:#222;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
-.back-btn{background:#222;color:#fff;border:none;padding:8px 14px;border-radius:999px;cursor:pointer}
+.detail-img{width:100%;max-height:70vh;object-fit:cover}
+.detail-body{padding:16px}
+.detail-body h2{font-size:20px}
+.detail-body p{color:#aaa;margin-top:6px;font-size:14px}
+.btn-main{background:#ff2d55;color:#fff;border:none;padding:14px;border-radius:999px;font-weight:900;width:100%;font-size:16px;margin-top:16px}
+.btn-sec{background:#222;color:#fff;border:none;padding:12px;border-radius:999px;width:100%;margin-top:8px}
+.sheet{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center}
+.sheet.show{display:flex}
+.sheet-box{background:#1a1a1a;width:100%;border-radius:20px 20px 0 0;padding:20px;padding-bottom:30px}
+.opt{background:#2a2a2a;padding:16px;border-radius:12px;margin-bottom:10px;cursor:pointer}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:999px;font-weight:700;z-index:500;display:none;font-size:14px;white-space:nowrap}
+input[type=file]{display:none}
+.saved-grid{columns:2;column-gap:8px;padding:12px}
+.saved-grid img{width:100%;border-radius:12px;margin-bottom:8px}
 </style>
 </head>
 <body>
-<div id="loading"><div class="spinner"></div><div>Loading video tersimpan...</div></div>
-<div class="topbar"><div class="live">📺<i>LIVE</i></div><div class="tabs" id="tabs"><span>Mengikuti<span style="color:#ff2d55;font-size:10px">●</span></span><span>Teman</span><span>Mini Drama</span><span class="active">Saran</span></div><div class="search-icon" id="searchIconTop">🔍</div></div>
-<div class="feed" id="feed"></div>
-<div class="bottom-search" id="bottomSearchBtn">🔍 <span>Cari · Trend saat ini</span> <b>›</b></div>
+
+<div class="topbar">
+  <h1>Poto<span>-Tok</span></h1>
+  <div class="search-box">🔍<input id="searchInput" placeholder="Cari foto..."></div>
+</div>
+
+<div class="chips" id="chips">
+  <div class="chip active" data-cat="all">Semua</div>
+  <div class="chip" data-cat="anime">Anime</div>
+  <div class="chip" data-cat="wallpaper">Wallpaper</div>
+  <div class="chip" data-cat="fashion">Fashion</div>
+  <div class="chip" data-cat="aesthetic">Aesthetic</div>
+  <div class="chip" data-cat="setup">Setup</div>
+  <div class="chip" data-cat="nature">Nature</div>
+</div>
+
+<div class="grid" id="grid"></div>
+
 <div class="bottomnav">
-  <div class="item active" id="navHome"><div class="ic">🏠</div>Beranda</div>
-  <div class="item" id="navExplore"><div class="ic">▦</div>Jelajahi</div>
-  <div class="item" id="uploadBtn"><div class="plus-btn">+</div></div>
-  <div class="item" id="navInbox"><div class="ic">💬</div>Kotak Masuk</div>
-  <div class="item" id="navProfile"><div class="ic">👤</div>Saya</div>
+  <div class="item active" onclick="showHome()"> <div class="ic">🏠</div>Beranda</div>
+  <div class="item" onclick="document.getElementById('fileInput').click()"><div class="plus-btn">+</div></div>
+  <div class="item" onclick="openSaved()"><div class="ic">❤️</div>Tersimpan</div>
+  <div class="item" onclick="showToast('Profil nyusul 😅')"><div class="ic">👤</div>Saya</div>
 </div>
-<div class="page" id="profilePage">
-  <div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center"><button class="back-btn" onclick="closePages()">← Kembali</button><b>@kamu</b><span style="width:70px"></span></div>
-  <div class="profile-head"><div class="big-ava">K</div><h2 style="margin-top:10px">@kamu</h2><p style="color:#aaa;font-size:13px;margin-top:4px"><span id="profileCount">0</span> video • <span id="profileFollow">0</span> mengikuti</p><p style="font-size:13px;margin-top:8px;color:#ddd">Video upload-an lu, kesimpen permanen di HP lu 🔥</p></div>
-  <div style="display:flex;justify-content:space-around;border-top:1px solid #222;border-bottom:1px solid #222;padding:12px;font-weight:700"><span style="border-bottom:2px solid #fff;padding-bottom:4px">🎬 Video Saya</span><span style="color:#777">❤️ Disukai</span></div>
-  <div class="profile-grid" id="profileGrid"></div>
-  <div id="profileEmpty" style="text-align:center;padding:30px;color:#777;display:none">Belum ada video.<br>Pencet + buat upload!</div>
+
+<div class="page" id="detailPage">
+  <div style="padding:12px"><button class="btn-sec" style="width:auto;padding:8px 14px" onclick="closeDetail()">← Kembali</button></div>
+  <img id="detailImg" class="detail-img">
+  <div class="detail-body">
+    <h2 id="detailTitle"></h2>
+    <p id="detailTag"></p>
+    <button class="btn-main" onclick="saveCurrent()">❤️ Simpan Foto</button>
+    <button class="btn-sec" onclick="shareCurrent()">↗️ Bagikan</button>
+  </div>
 </div>
-<div class="page" id="searchPage">
-  <div style="padding:10px 14px"><button class="back-btn" onclick="closePages()">← Kembali ke Beranda</button></div>
-  <div class="search-bar"><input id="searchInput" placeholder="Cari video, judul, @user..."><button id="searchBtn">Cari</button></div>
-  <div style="padding:0 14px 8px;color:#aaa;font-size:13px">🔥 Trending: anime, fyp, kekasih, dj</div>
-  <div id="searchResults"></div>
+
+<div class="page" id="savedPage">
+  <div style="padding:12px;display:flex;justify-content:space-between;align-items:center"><button class="btn-sec" style="width:auto;padding:8px 14px" onclick="closeSaved()">← Kembali</button><b>Foto Tersimpan</b><span style="width:70px"></span></div>
+  <div class="saved-grid" id="savedGrid"></div>
+  <p id="savedEmpty" style="text-align:center;color:#777;padding:30px">Belum ada yang disimpan.<br>Tap foto lalu pencet Simpan ❤️</p>
 </div>
-<div class="sheet" id="commentSheet"><div class="sheet-box"><div class="sheet-head"><span id="closeComment">✕</span><span id="commentCountTitle">0 Komentar</span></div><div class="sheet-body" id="commentList"></div><div class="comment-input"><input id="commentInput" placeholder="Tambahkan komentar..."><button id="sendComment">Kirim</button></div></div></div>
-<input type="file" id="fileInput" accept="video/*" style="display:none" multiple>
-<div id="uploadPopup"><div class="upload-box"><h3>Upload Video</h3><div class="upload-opt" id="optGaleri">🎬 <div>Dari Galeri<b><small>Pilih video dari HP lu - Tersimpan Permanen</small></b></div></div><div class="upload-opt" id="optKamera">📸 <div>Rekam Video<b><small>Buka kamera langsung</small></b></div></div><div class="upload-opt" id="optBatal" style="justify-content:center;background:#333">Batal</div></div></div>
+
+<input type="file" id="fileInput" accept="image/*" multiple>
 <div id="toast"></div>
-<div id="startScreen"><h1>Anime<span>-Tok</span> 🔥</h1><p>Tap di bawah buat masuk<br>Kalo ga tap, suaranya ga muncul</p><button id="startBtn">▶️ TAP BUAT NONTON</button></div>
+
 <script>
-const feed=document.getElementById('feed'), startScreen=document.getElementById('startScreen'), startBtn=document.getElementById('startBtn'), fileInput=document.getElementById('fileInput'), uploadBtn=document.getElementById('uploadBtn'), uploadPopup=document.getElementById('uploadPopup'), toast=document.getElementById('toast'), loadingEl=document.getElementById('loading');
-let db=null;
-function openDB(){ return new Promise((res,rej)=>{ const req=indexedDB.open('AnimeTokDB',1); req.onupgradeneeded=(e)=>{ const d=e.target.result; if(!d.objectStoreNames.contains('videos')) d.createObjectStore('videos',{keyPath:'id',autoIncrement:true}); }; req.onsuccess=(e)=>{ db=e.target.result; res(db); }; req.onerror=()=>rej(req.error); }); }
-function dbAdd(file,name){ return new Promise((res,rej)=>{ const tx=db.transaction('videos','readwrite'); tx.objectStore('videos').add({file:file,name:name,date:Date.now()}); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
-function dbGetAll(){ return new Promise((res,rej)=>{ const tx=db.transaction('videos','readonly'); const req=tx.objectStore('videos').getAll(); req.onsuccess=()=>res(req.result||[]); req.onerror=()=>rej(req.error); }); }
-function dbDelete(id){ return new Promise((res,rej)=>{ const tx=db.transaction('videos','readwrite'); tx.objectStore('videos').delete(id); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
-function showToast(t){ toast.textContent=t; toast.style.display='block'; setTimeout(()=>toast.style.display='none',2500); }
-let commentsData=JSON.parse(localStorage.getItem('animetok_comments')||'{}');
-let followsData=JSON.parse(localStorage.getItem('animetok_follows')||'{}');
-let likesData=JSON.parse(localStorage.getItem('animetok_likes')||'{}');
-function saveLocal(){ localStorage.setItem('animetok_comments',JSON.stringify(commentsData)); localStorage.setItem('animetok_follows',JSON.stringify(followsData)); localStorage.setItem('animetok_likes',JSON.stringify(likesData)); }
-function getKey(v){ return v.isLocal ? 'local_'+v.dbId : v.file; }
-let videos=[{file:'video1.mp4',user:'@zeekitagawa',caption:'Video 1 🔊',likes:9900,comments:856,isLocal:false,dbId:null},{file:'video2.mp4',user:'@zeekitagawa',caption:'Video 2 🔥',likes:8100,comments:421,isLocal:false,dbId:null},{file:'video3.mp4',user:'@zeekitagawa',caption:'Video 3 🔥',likes:9700,comments:312,isLocal:false,dbId:null}];
-function formatNum(n){ if(n>=1000) return (n/1000).toFixed(1).replace('.0','')+'K'; return n; }
-let currentCommentVideo=null; let autoScroll=false;
-function createPost(v){
-  const key=getKey(v); const commentCount=(commentsData[key]?.length||0)+v.comments; const isFollowed=!!followsData[v.user];
-  const div=document.createElement('div'); div.className='post'; div.dataset.video=v.file;
-  const delBtn = v.isLocal ? `<div><div class="btn del">🗑️</div><div class="count">Hapus</div></div>` : '';
-  div.innerHTML=`<div class="video-slot"></div><div class="top-tools"><button class="tool-btn mute-btn">🔊 Suara: ON</button><button class="tool-btn auto-btn">⏭️ Auto: OFF</button></div><div class="big-heart">❤️</div><div class="pause-icon">⏸️</div><div class="progress"></div><div class="info"><h3>${v.user}</h3><p>${v.caption}<br><b>#anime #fyp</b></p></div><div class="side"><div class="avatar ${isFollowed?'followed':''}">${v.user==='@kamu'?'K':'Z'}<div class="plus">${isFollowed?'✓':'+'}</div></div><div><div class="btn like-btn">❤️</div><div class="count like-count">${formatNum(v.likes)}</div></div><div><div class="btn comment-btn">💬</div><div class="count comment-count">${formatNum(commentCount)}</div></div><div><div class="btn">🔖</div><div class="count">0</div></div><div><div class="btn">↗️</div><div class="count">0</div></div>${delBtn}</div>`;
-  const likeBtn=div.querySelector('.like-btn'); const likeCount=div.querySelector('.like-count'); const bigHeart=div.querySelector('.big-heart'); const pauseIcon=div.querySelector('.pause-icon');
-  let liked=!!likesData[key]; let base=v.likes; if(liked) likeBtn.classList.add('liked');
-  function doLike(){ if(!liked){liked=true;likesData[key]=1;likeBtn.classList.add('liked');likeCount.textContent=formatNum(base+1);} saveLocal(); }
-  likeBtn.addEventListener('click',(e)=>{e.stopPropagation(); if(liked){liked=false;delete likesData[key];likeBtn.classList.remove('liked');likeCount.textContent=formatNum(base);} else doLike(); saveLocal();});
-  const ava=div.querySelector('.avatar');
-  ava.addEventListener('click',(e)=>{ e.stopPropagation(); if(followsData[v.user]){ delete followsData[v.user]; ava.classList.remove('followed'); ava.querySelector('.plus').textContent='+'; showToast('Berhenti mengikuti '+v.user); } else { followsData[v.user]=1; ava.classList.add('followed'); ava.querySelector('.plus').textContent='✓'; showToast('Mengikuti '+v.user+' ✅'); } saveLocal(); updateProfileCount(); });
-  div.querySelector('.comment-btn').addEventListener('click',(e)=>{ e.stopPropagation(); openComments(v); });
-  const muteBtn=div.querySelector('.mute-btn'), autoBtn=div.querySelector('.auto-btn');
-  function refreshTools(){ muteBtn.textContent = soundOn ? '🔊 Suara: ON' : '🔇 Suara: OFF'; muteBtn.classList.toggle('on',!soundOn); autoBtn.textContent = autoScroll ? '⏭️ Auto: ON' : '⏭️ Auto: OFF'; autoBtn.classList.toggle('on',autoScroll); }
-  refreshTools();
-  muteBtn.addEventListener('click',(e)=>{ e.stopPropagation(); soundOn=!soundOn; applySound(); document.querySelectorAll('.mute-btn').forEach(b=>{ b.textContent=soundOn?'🔊 Suara: ON':'🔇 Suara: OFF'; b.classList.toggle('on',!soundOn); }); });
-  autoBtn.addEventListener('click',(e)=>{ e.stopPropagation(); autoScroll=!autoScroll; document.querySelectorAll('.auto-btn').forEach(b=>{ b.textContent=autoScroll?'⏭️ Auto: ON':'⏭️ Auto: OFF'; b.classList.toggle('on',autoScroll); }); showToast(autoScroll?'Auto-scroll ON - rebahan aja 😎':'Auto-scroll OFF'); });
-  const delEl=div.querySelector('.del');
-  if(delEl){ delEl.addEventListener('click', async (e)=>{ e.stopPropagation(); if(confirm('Hapus video ini permanen?')){ await dbDelete(v.dbId); videos=videos.filter(x=>x.dbId!==v.dbId); renderAll(); showVideo(0); showToast('Video dihapus 🗑️'); } }); }
-  let lastTap=0;
-  div.addEventListener('click',()=>{ const now=Date.now(); if(now-lastTap<300){ doLike(); bigHeart.classList.add('show'); setTimeout(()=>bigHeart.classList.remove('show'),600); } else { setTimeout(()=>{ if(Date.now()-lastTap>=300){ if(video.paused){video.play();pauseIcon.classList.remove('show');} else {video.pause();pauseIcon.classList.add('show');setTimeout(()=>pauseIcon.classList.remove('show'),600);} } },300); } lastTap=now; });
-  return div;
+let photos = [
+  {img:'https://picsum.photos/400/620?random=11', title:'Anime Girl Aesthetic', tag:'anime', cat:'anime'},
+  {img:'https://picsum.photos/400/520?random=12', title:'Wallpaper HP Keren', tag:'wallpaper', cat:'wallpaper'},
+  {img:'https://picsum.photos/400/700?random=13', title:'Outfit Streetwear', tag:'fashion', cat:'fashion'},
+  {img:'https://picsum.photos/400/500?random=14', title:'Kamar Aesthetic', tag:'aesthetic', cat:'aesthetic'},
+  {img:'https://picsum.photos/400/650?random=15', title:'Setup Gaming RGB', tag:'setup', cat:'setup'},
+  {img:'https://picsum.photos/400/580?random=16', title:'Gunung Pagi Hari', tag:'nature', cat:'nature'},
+  {img:'https://picsum.photos/400/600?random=17', title:'Anime Boy Cool', tag:'anime', cat:'anime'},
+  {img:'https://picsum.photos/400/480?random=18', title:'Wallpaper Minimal', tag:'wallpaper', cat:'wallpaper'},
+  {img:'https://picsum.photos/400/680?random=19', title:'OOTD Cewek FYP', tag:'fashion', cat:'fashion'},
+  {img:'https://picsum.photos/400/540?random=20', title:'Pantai Sunset', tag:'nature', cat:'nature'},
+];
+
+let saved = JSON.parse(localStorage.getItem('pototok_saved') || '[]');
+let currentCat = 'all';
+let currentQuery = '';
+let currentPhoto = null;
+
+function showToast(t){ let el=document.getElementById('toast'); el.textContent=t; el.style.display='block'; setTimeout(()=>el.style.display='none',2200); }
+
+function render(){
+  let grid = document.getElementById('grid');
+  let filtered = photos.filter(p => {
+    let matchCat = currentCat==='all' || p.cat===currentCat;
+    let matchQ = !currentQuery || (p.title+p.tag).toLowerCase().includes(currentQuery);
+    return matchCat && matchQ;
+  });
+  grid.innerHTML = filtered.length ? '' : '<p style="text-align:center;color:#777;padding:40px;column-span:all">Gak ketemu jir 😭<br>Coba kata lain</p>';
+  filtered.forEach(p=>{
+    let d=document.createElement('div');
+    d.className='pin';
+    d.innerHTML=`<img src="${p.img}"><button class="save-btn" onclick="event.stopPropagation();quickSave('${p.img}')">Simpan</button><div class="pin-info"><b>${p.title}</b><span>#${p.tag}</span></div>`;
+    d.onclick=()=>openDetail(p);
+    grid.appendChild(d);
+  });
 }
-function renderAll(){ feed.innerHTML=''; videos.forEach(v=> feed.appendChild(createPost(v))); refreshPosts(); }
-let posts=[]; function refreshPosts(){ posts=document.querySelectorAll('.post'); }
-const video=document.createElement('video'); video.playsInline=true; video.preload='auto'; video.muted=true; video.volume=1; video.setAttribute('playsinline',''); video.loop=false; document.body.appendChild(video);
-video.addEventListener('loadedmetadata',()=>{ const r=video.videoWidth/video.videoHeight; video.style.objectFit = r < 0.8 ? 'cover' : 'contain'; });
-video.addEventListener('ended',()=>{ if(autoScroll){ let next=currentIndex+1; if(next>=posts.length) next=0; feed.scrollTo({top:next*window.innerHeight, behavior:'smooth'}); setTimeout(()=>showVideo(next),400); } else { video.currentTime=0; video.play(); } });
-let soundOn=false,started=false,currentIndex=0,currentSrc='';
-function applySound(){ if(soundOn){video.muted=false;video.volume=1;video.removeAttribute('muted');} else {video.muted=true;video.volume=0;} }
-setInterval(()=>{ if(soundOn && video.muted){video.muted=false;video.volume=1;} },200);
-function showVideo(i){ if(i<0)i=0; if(i>=posts.length)i=posts.length-1; currentIndex=i; const p=posts[i]; if(!p) return; p.querySelector('.video-slot').appendChild(video); const src=p.dataset.video; if(currentSrc!==src){currentSrc=src;video.src=src;video.load();} applySound(); video.currentTime=0; video.play().catch(()=>{}); }
-function startApp(){ if(started)return; started=true; soundOn=true; startScreen.style.display='none'; applySound(); video.play().then(()=>{setTimeout(applySound,50);setTimeout(applySound,200);}).catch(()=>{}); }
-startBtn.addEventListener('click',startApp); startScreen.addEventListener('click',startApp);
-video.addEventListener('timeupdate',()=>{ if(!video.duration)return; const bar=posts[currentIndex]?.querySelector('.progress'); if(bar) bar.style.width=(video.currentTime/video.duration*100)+'%'; });
-document.querySelectorAll('#tabs span').forEach(t=>{ t.addEventListener('click',()=>{ document.querySelectorAll('#tabs span').forEach(x=>x.classList.remove('active')); t.classList.add('active'); }); });
-let scrollTimer; feed.addEventListener('scroll',()=>{ clearTimeout(scrollTimer); scrollTimer=setTimeout(()=>{ let idx=Math.round(feed.scrollTop/window.innerHeight); if(idx!==currentIndex) showVideo(idx); },80); });
-function openComments(v){ currentCommentVideo=v; const key=getKey(v); const list=document.getElementById('commentList'); const arr=commentsData[key]||[]; document.getElementById('commentCountTitle').textContent=(arr.length+v.comments)+' Komentar'; list.innerHTML = arr.length ? '' : '<p style="text-align:center;color:#777;padding:20px">Belum ada komentar.<br>Jadi yang pertama komen! 👇</p>'; arr.forEach(c=>{ const d=document.createElement('div'); d.className='comment-item'; d.innerHTML=`<div class="comment-ava">K</div><div><b>@kamu • ${c.time}</b><p></p></div>`; d.querySelector('p').textContent=c.text; list.appendChild(d); }); list.scrollTop=list.scrollHeight; document.getElementById('commentSheet').classList.add('show'); }
-document.getElementById('closeComment').addEventListener('click',()=>document.getElementById('commentSheet').classList.remove('show'));
-document.getElementById('commentSheet').addEventListener('click',(e)=>{ if(e.target.id==='commentSheet') e.currentTarget.classList.remove('show'); });
-document.getElementById('sendComment').addEventListener('click',()=>{ const inp=document.getElementById('commentInput'); const txt=inp.value.trim(); if(!txt||!currentCommentVideo) return; const key=getKey(currentCommentVideo); if(!commentsData[key]) commentsData[key]=[]; commentsData[key].push({text:txt, time:'baru saja'}); saveLocal(); inp.value=''; openComments(currentCommentVideo); renderAll(); showVideo(currentIndex); showToast('Komentar terkirim! 💬'); });
-document.getElementById('commentInput').addEventListener('keydown',(e)=>{ if(e.key==='Enter') document.getElementById('sendComment').click(); });
-function updateProfileCount(){ document.getElementById('profileFollow').textContent=Object.keys(followsData).length; }
-function openProfile(){
-  video.pause();
-  document.getElementById('profilePage').classList.add('show'); document.getElementById('searchPage').classList.remove('show');
-  const mine=videos.filter(v=>v.isLocal);
-  document.getElementById('profileCount').textContent=mine.length; updateProfileCount();
-  const grid=document.getElementById('profileGrid'); grid.innerHTML='';
-  document.getElementById('profileEmpty').style.display=mine.length?'none':'block';
-  mine.forEach((v,idx)=>{ const d=document.createElement('div'); d.className='thumb'; d.innerHTML='🎬<span>'+v.caption.slice(0,14)+'</span>'; d.addEventListener('click',()=>{ closePages(); const realIdx=videos.indexOf(v); feed.scrollTo({top:realIdx*window.innerHeight,behavior:'smooth'}); setTimeout(()=>showVideo(realIdx),300); }); grid.appendChild(d); });
-  setNav('profile');
+
+function quickSave(img){ if(!saved.includes(img)){ saved.push(img); localStorage.setItem('pototok_saved',JSON.stringify(saved)); } showToast('Disimpan ❤️'); }
+
+document.getElementById('searchInput').addEventListener('input', e=>{ currentQuery=e.target.value.toLowerCase().trim(); render(); });
+
+document.querySelectorAll('.chip').forEach(c=>{
+  c.onclick=()=>{
+    document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+    c.classList.add('active');
+    currentCat=c.dataset.cat;
+    render();
+  }
+});
+
+function openDetail(p){
+  currentPhoto=p;
+  document.getElementById('detailImg').src=p.img;
+  document.getElementById('detailTitle').textContent=p.title;
+  document.getElementById('detailTag').textContent='#'+p.tag+' • @pototok';
+  document.getElementById('detailPage').classList.add('show');
 }
-function openSearch(){
-  video.pause();
-  document.getElementById('searchPage').classList.add('show'); document.getElementById('profilePage').classList.remove('show');
-  doSearch(''); setNav('search');
+function closeDetail(){ document.getElementById('detailPage').classList.remove('show'); }
+function saveCurrent(){ if(currentPhoto) quickSave(currentPhoto.img); }
+function shareCurrent(){ if(navigator.share){ navigator.share({title:currentPhoto.title, url:currentPhoto.img}); } else { showToast('Link disalin!'); } }
+
+function openSaved(){
+  document.getElementById('savedPage').classList.add('show');
+  let g=document.getElementById('savedGrid');
+  document.getElementById('savedEmpty').style.display = saved.length ? 'none':'block';
+  g.innerHTML='';
+  saved.forEach(src=>{
+    let img=document.createElement('img');
+    img.src=src;
+    img.onclick=()=>{ if(confirm('Hapus dari tersimpan?')){ saved=saved.filter(s=>s!==src); localStorage.setItem('pototok_saved',JSON.stringify(saved)); openSaved(); } };
+    g.appendChild(img);
+  });
 }
-function closePages(){
-  document.getElementById('profilePage').classList.remove('show'); document.getElementById('searchPage').classList.remove('show'); setNav('home');
-  if(started){ video.play().catch(()=>{}); }
-}
-function setNav(which){ document.querySelectorAll('.bottomnav .item').forEach(x=>x.classList.remove('active')); if(which==='home') document.getElementById('navHome').classList.add('active'); if(which==='profile') document.getElementById('navProfile').classList.add('active'); if(which==='search') document.getElementById('navExplore').classList.add('active'); }
-function doSearch(q){ const res=document.getElementById('searchResults'); const query=q.toLowerCase().trim(); const filtered = !query ? videos : videos.filter(v=> (v.caption+v.user).toLowerCase().includes(query)); res.innerHTML = filtered.length ? '' : '<p style="text-align:center;color:#777;padding:30px">Gak ketemu, jir 😭<br>Coba kata lain</p>'; filtered.forEach(v=>{ const d=document.createElement('div'); d.className='search-result'; d.innerHTML=`<div class="s-thumb">🎬</div><div><b>${v.user}</b><div style="color:#ddd;font-size:14px"></div><div style="color:#888;font-size:12px">${formatNum(v.likes)} suka • ${v.isLocal?'Video Saya':'Video Bawaan'}</div></div>`; d.querySelector('div div').textContent=v.caption; d.addEventListener('click',()=>{ closePages(); const idx=videos.indexOf(v); feed.scrollTo({top:idx*window.innerHeight,behavior:'smooth'}); setTimeout(()=>showVideo(idx),300); }); res.appendChild(d); }); }
-document.getElementById('navProfile').addEventListener('click',openProfile);
-document.getElementById('navHome').addEventListener('click',closePages);
-document.getElementById('navExplore').addEventListener('click',openSearch);
-document.getElementById('navInbox').addEventListener('click',()=>{ showToast('Kotak Masuk masih kosong - nyusul di update 4 😅'); });
-document.getElementById('searchIconTop').addEventListener('click',openSearch);
-document.getElementById('bottomSearchBtn').addEventListener('click',openSearch);
-document.getElementById('searchBtn').addEventListener('click',()=>doSearch(document.getElementById('searchInput').value));
-document.getElementById('searchInput').addEventListener('input',(e)=>doSearch(e.target.value));
-uploadBtn.addEventListener('click',()=>{ uploadPopup.classList.add('show'); });
-document.getElementById('optBatal').addEventListener('click',()=>{ uploadPopup.classList.remove('show'); });
-uploadPopup.addEventListener('click',(e)=>{ if(e.target===uploadPopup) uploadPopup.classList.remove('show'); });
-document.getElementById('optGaleri').addEventListener('click',()=>{ uploadPopup.classList.remove('show'); fileInput.removeAttribute('capture'); fileInput.click(); });
-document.getElementById('optKamera').addEventListener('click',()=>{ uploadPopup.classList.remove('show'); fileInput.setAttribute('capture','environment'); fileInput.click(); });
-fileInput.addEventListener('change', async ()=>{ const files=[...fileInput.files]; if(!files.length) return; showToast('Menyimpan video... ⏳'); for(const file of files){ await dbAdd(file, file.name); } await loadSavedVideos(); renderAll(); feed.scrollTop=0; showVideo(0); showToast('Video tersimpan permanen! ✅'); fileInput.value=''; });
-async function loadSavedVideos(){ try{ const saved=await dbGetAll(); videos=videos.filter(v=>!v.isLocal); saved.sort((a,b)=>b.date-a.date); saved.forEach(s=>{ const url=URL.createObjectURL(s.file); videos.unshift({file:url, user:'@kamu', caption:s.name.replace(/\.[^/.]+$/,'')+' ✨', likes:0, comments:0, isLocal:true, dbId:s.id}); }); }catch(e){ console.log('DB error',e); } }
-(async ()=>{ await openDB(); await loadSavedVideos(); renderAll(); loadingEl.style.display='none'; showVideo(0); })();
+function closeSaved(){ document.getElementById('savedPage').classList.remove('show'); }
+function showHome(){ closeSaved(); closeDetail(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+document.getElementById('fileInput').addEventListener('change', e=>{
+  [...e.target.files].forEach(file=>{
+    let url=URL.createObjectURL(file);
+    photos.unshift({img:url, title:file.name.replace(/\.[^/.]+$/,''), tag:'upload', cat:'all'});
+  });
+  render();
+  showToast('Foto berhasil diupload! 📸');
+  e.target.value='';
+});
+
+render();
 </script>
 </body>
 </html>
