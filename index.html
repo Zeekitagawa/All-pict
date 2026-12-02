@@ -2,185 +2,98 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Poto-Tok - Cari Foto</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All-pict</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow-x:hidden}
-.topbar{position:fixed;top:0;left:0;right:0;z-index:100;height:56px;background:#000;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid #222}
-.topbar h1{font-size:22px;font-weight:900;white-space:nowrap}
-.topbar h1 span{color:#ff2d55}
-.search-box{flex:1;background:#222;border-radius:999px;display:flex;align-items:center;padding:0 12px;height:38px}
-.search-box input{flex:1;background:transparent;border:none;color:#fff;outline:none;font-size:14px;margin-left:6px}
-.chips{position:fixed;top:56px;left:0;right:0;z-index:99;background:#000;display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{background:#222;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
-.chip.active{background:#fff;color:#000}
-.grid{columns:2;column-gap:8px;padding:76px 8px 80px 8px}
-.pin{break-inside:avoid;margin-bottom:8px;border-radius:14px;overflow:hidden;position:relative;background:#222;cursor:pointer}
-.pin img{width:100%;display:block}
-.pin-info{position:absolute;left:0;right:0;bottom:0;padding:20px 8px 8px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
-.pin-info b{font-size:13px;display:block}
-.pin-info span{font-size:11px;color:#ccc}
-.save-btn{position:absolute;top:8px;right:8px;background:#ff2d55;color:#fff;border:none;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:900;display:none}
-.pin:hover .save-btn{display:block}
-.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:100;height:60px;background:#000;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #222}
-.bottomnav .item{display:flex;flex-direction:column;align-items:center;font-size:11px;color:#aaa;cursor:pointer}
-.bottomnav .item.active{color:#fff}
-.bottomnav .ic{font-size:22px}
-.plus-btn{background:#fff;color:#000;border-radius:10px;padding:2px 12px;font-size:20px;font-weight:900}
-.page{position:fixed;inset:0;z-index:200;background:#000;display:none;flex-direction:column;overflow-y:auto}
-.page.show{display:flex}
-.detail-img{width:100%;max-height:70vh;object-fit:cover}
-.detail-body{padding:16px}
-.detail-body h2{font-size:20px}
-.detail-body p{color:#aaa;margin-top:6px;font-size:14px}
-.btn-main{background:#ff2d55;color:#fff;border:none;padding:14px;border-radius:999px;font-weight:900;width:100%;font-size:16px;margin-top:16px}
-.btn-sec{background:#222;color:#fff;border:none;padding:12px;border-radius:999px;width:100%;margin-top:8px}
-.sheet{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center}
-.sheet.show{display:flex}
-.sheet-box{background:#1a1a1a;width:100%;border-radius:20px 20px 0 0;padding:20px;padding-bottom:30px}
-.opt{background:#2a2a2a;padding:16px;border-radius:12px;margin-bottom:10px;cursor:pointer}
-#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:999px;font-weight:700;z-index:500;display:none;font-size:14px;white-space:nowrap}
-input[type=file]{display:none}
-.saved-grid{columns:2;column-gap:8px;padding:12px}
-.saved-grid img{width:100%;border-radius:12px;margin-bottom:8px}
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+body{background:#fff;padding-bottom:110px}
+header{position:sticky;top:0;z-index:10;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #f0f0f0}
+header button{width:40px;height:40px;border-radius:50%;border:0;background:#111;color:#fff;font-size:22px;cursor:pointer}
+header button.chat{background:#f2f2f2;color:#111;font-size:18px}
+header h1{font-size:22px;letter-spacing:-.5px}
+header h1 span{color:#ff3b30}
+.tabs{display:flex;gap:8px;padding:12px 16px}
+.tabs button{border:0;background:#f2f2f2;padding:8px 16px;border-radius:999px;font-weight:600}
+.tabs button.active{background:#111;color:#fff}
+.masonry{columns:2;column-gap:10px;padding:0 10px}
+.card{break-inside:avoid;margin-bottom:10px;border-radius:16px;overflow:hidden;background:#f5f5f5;position:relative;cursor:pointer}
+.card img{width:100%;display:block}
+.card .info{display:flex;align-items:center;gap:6px;padding:8px}
+.card .ava{width:24px;height:24px;border-radius:50%;background:#ff3b30;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.card .like{position:absolute;left:8px;bottom:44px;background:rgba(0,0,0,.55);color:#fff;padding:4px 8px;border-radius:999px;font-size:12px}
+.card .dots{margin-left:auto}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#111;color:#fff;display:flex;gap:4px;padding:6px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:20}
+nav button{border:0;background:transparent;color:#aaa;padding:10px 18px;border-radius:999px;font-size:15px;cursor:pointer}
+nav button.active{background:#fff;color:#111;font-weight:700}
+#searchBar{display:none;padding:0 16px 12px}
+#searchBar input{width:100%;padding:12px 16px;border-radius:999px;border:1px solid #eee;background:#f6f6f6;outline:none}
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <h1>Poto<span>-Tok</span></h1>
-  <div class="search-box">🔍<input id="searchInput" placeholder="Cari foto..."></div>
+<header>
+  <button onclick="tambahFoto()">+</button>
+  <h1>All<span>-pict</span></h1>
+  <button class="chat" onclick="alert('Chat belum aktif')">💬</button>
+</header>
+
+<div class="tabs">
+  <button class="active">Semua</button>
+  <button onclick="alert('Fitur filter menyusul')">Anime</button>
+  <button onclick="alert('Fitur filter menyusul')">Aesthetic</button>
 </div>
 
-<div class="chips" id="chips">
-  <div class="chip active" data-cat="all">Semua</div>
-  <div class="chip" data-cat="anime">Anime</div>
-  <div class="chip" data-cat="wallpaper">Wallpaper</div>
-  <div class="chip" data-cat="fashion">Fashion</div>
-  <div class="chip" data-cat="aesthetic">Aesthetic</div>
-  <div class="chip" data-cat="setup">Setup</div>
-  <div class="chip" data-cat="nature">Nature</div>
-</div>
+<div id="searchBar"><input id="cari" placeholder="Cari foto..." oninput="filterFoto()"></div>
 
-<div class="grid" id="grid"></div>
+<div class="masonry" id="feed"></div>
 
-<div class="bottomnav">
-  <div class="item active" onclick="showHome()"> <div class="ic">🏠</div>Beranda</div>
-  <div class="item" onclick="document.getElementById('fileInput').click()"><div class="plus-btn">+</div></div>
-  <div class="item" onclick="openSaved()"><div class="ic">❤️</div>Tersimpan</div>
-  <div class="item" onclick="showToast('Profil nyusul 😅')"><div class="ic">👤</div>Saya</div>
-</div>
-
-<div class="page" id="detailPage">
-  <div style="padding:12px"><button class="btn-sec" style="width:auto;padding:8px 14px" onclick="closeDetail()">← Kembali</button></div>
-  <img id="detailImg" class="detail-img">
-  <div class="detail-body">
-    <h2 id="detailTitle"></h2>
-    <p id="detailTag"></p>
-    <button class="btn-main" onclick="saveCurrent()">❤️ Simpan Foto</button>
-    <button class="btn-sec" onclick="shareCurrent()">↗️ Bagikan</button>
-  </div>
-</div>
-
-<div class="page" id="savedPage">
-  <div style="padding:12px;display:flex;justify-content:space-between;align-items:center"><button class="btn-sec" style="width:auto;padding:8px 14px" onclick="closeSaved()">← Kembali</button><b>Foto Tersimpan</b><span style="width:70px"></span></div>
-  <div class="saved-grid" id="savedGrid"></div>
-  <p id="savedEmpty" style="text-align:center;color:#777;padding:30px">Belum ada yang disimpan.<br>Tap foto lalu pencet Simpan ❤️</p>
-</div>
-
-<input type="file" id="fileInput" accept="image/*" multiple>
-<div id="toast"></div>
+<nav>
+  <button class="active" id="btnHome" onclick="showHome()">🏠 Home</button>
+  <button id="btnSearch" onclick="showSearch()">🔍 Cari</button>
+  <button onclick="alert('Profil kamu: @zeekitagawa')">👤 Profil</button>
+</nav>
 
 <script>
-let photos = [
-  {img:'https://picsum.photos/400/620?random=11', title:'Anime Girl Aesthetic', tag:'anime', cat:'anime'},
-  {img:'https://picsum.photos/400/520?random=12', title:'Wallpaper HP Keren', tag:'wallpaper', cat:'wallpaper'},
-  {img:'https://picsum.photos/400/700?random=13', title:'Outfit Streetwear', tag:'fashion', cat:'fashion'},
-  {img:'https://picsum.photos/400/500?random=14', title:'Kamar Aesthetic', tag:'aesthetic', cat:'aesthetic'},
-  {img:'https://picsum.photos/400/650?random=15', title:'Setup Gaming RGB', tag:'setup', cat:'setup'},
-  {img:'https://picsum.photos/400/580?random=16', title:'Gunung Pagi Hari', tag:'nature', cat:'nature'},
-  {img:'https://picsum.photos/400/600?random=17', title:'Anime Boy Cool', tag:'anime', cat:'anime'},
-  {img:'https://picsum.photos/400/480?random=18', title:'Wallpaper Minimal', tag:'wallpaper', cat:'wallpaper'},
-  {img:'https://picsum.photos/400/680?random=19', title:'OOTD Cewek FYP', tag:'fashion', cat:'fashion'},
-  {img:'https://picsum.photos/400/540?random=20', title:'Pantai Sunset', tag:'nature', cat:'nature'},
+let data = [
+  {img:"https://picsum.photos/400/550?random=1",user:"Ayu",like:120},
+  {img:"https://picsum.photos/400/350?random=2",user:"Raka",like:89},
+  {img:"https://picsum.photos/400/600?random=3",user:"Mia",like:210},
+  {img:"https://picsum.photos/400/420?random=4",user:"Zee",like:45},
+  {img:"https://picsum.photos/400/500?random=5",user:"Nara",like:300},
+  {img:"https://picsum.photos/400/380?random=6",user:"Kiko",like:67},
 ];
-
-let saved = JSON.parse(localStorage.getItem('pototok_saved') || '[]');
-let currentCat = 'all';
-let currentQuery = '';
-let currentPhoto = null;
-
-function showToast(t){ let el=document.getElementById('toast'); el.textContent=t; el.style.display='block'; setTimeout(()=>el.style.display='none',2200); }
-
-function render(){
-  let grid = document.getElementById('grid');
-  let filtered = photos.filter(p => {
-    let matchCat = currentCat==='all' || p.cat===currentCat;
-    let matchQ = !currentQuery || (p.title+p.tag).toLowerCase().includes(currentQuery);
-    return matchCat && matchQ;
-  });
-  grid.innerHTML = filtered.length ? '' : '<p style="text-align:center;color:#777;padding:40px;column-span:all">Gak ketemu jir 😭<br>Coba kata lain</p>';
-  filtered.forEach(p=>{
-    let d=document.createElement('div');
-    d.className='pin';
-    d.innerHTML=`<img src="${p.img}"><button class="save-btn" onclick="event.stopPropagation();quickSave('${p.img}')">Simpan</button><div class="pin-info"><b>${p.title}</b><span>#${p.tag}</span></div>`;
-    d.onclick=()=>openDetail(p);
-    grid.appendChild(d);
-  });
+function render(list){
+  document.getElementById('feed').innerHTML = list.map((p,i)=>`
+  <div class="card" onclick="like(${i})">
+    <img src="${p.img}">
+    <div class="like">❤️ ${p.like}</div>
+    <div class="info"><div class="ava">${p.user[0]}</div><b>${p.user}</b><span class="dots">...</span></div>
+  </div>`).join('');
 }
-
-function quickSave(img){ if(!saved.includes(img)){ saved.push(img); localStorage.setItem('pototok_saved',JSON.stringify(saved)); } showToast('Disimpan ❤️'); }
-
-document.getElementById('searchInput').addEventListener('input', e=>{ currentQuery=e.target.value.toLowerCase().trim(); render(); });
-
-document.querySelectorAll('.chip').forEach(c=>{
-  c.onclick=()=>{
-    document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
-    c.classList.add('active');
-    currentCat=c.dataset.cat;
-    render();
-  }
-});
-
-function openDetail(p){
-  currentPhoto=p;
-  document.getElementById('detailImg').src=p.img;
-  document.getElementById('detailTitle').textContent=p.title;
-  document.getElementById('detailTag').textContent='#'+p.tag+' • @pototok';
-  document.getElementById('detailPage').classList.add('show');
+function like(i){ data[i].like++; render(data); }
+function tambahFoto(){
+  let url = prompt("Tempel link foto (URL gambar):");
+  if(!url) return;
+  data.unshift({img:url,user:"Kamu",like:0});
+  render(data);
 }
-function closeDetail(){ document.getElementById('detailPage').classList.remove('show'); }
-function saveCurrent(){ if(currentPhoto) quickSave(currentPhoto.img); }
-function shareCurrent(){ if(navigator.share){ navigator.share({title:currentPhoto.title, url:currentPhoto.img}); } else { showToast('Link disalin!'); } }
-
-function openSaved(){
-  document.getElementById('savedPage').classList.add('show');
-  let g=document.getElementById('savedGrid');
-  document.getElementById('savedEmpty').style.display = saved.length ? 'none':'block';
-  g.innerHTML='';
-  saved.forEach(src=>{
-    let img=document.createElement('img');
-    img.src=src;
-    img.onclick=()=>{ if(confirm('Hapus dari tersimpan?')){ saved=saved.filter(s=>s!==src); localStorage.setItem('pototok_saved',JSON.stringify(saved)); openSaved(); } };
-    g.appendChild(img);
-  });
+function showSearch(){
+  document.getElementById('searchBar').style.display='block';
+  document.getElementById('btnSearch').classList.add('active');
+  document.getElementById('btnHome').classList.remove('active');
+  document.getElementById('cari').focus();
 }
-function closeSaved(){ document.getElementById('savedPage').classList.remove('show'); }
-function showHome(){ closeSaved(); closeDetail(); window.scrollTo({top:0,behavior:'smooth'}); }
-
-document.getElementById('fileInput').addEventListener('change', e=>{
-  [...e.target.files].forEach(file=>{
-    let url=URL.createObjectURL(file);
-    photos.unshift({img:url, title:file.name.replace(/\.[^/.]+$/,''), tag:'upload', cat:'all'});
-  });
-  render();
-  showToast('Foto berhasil diupload! 📸');
-  e.target.value='';
-});
-
-render();
+function showHome(){
+  document.getElementById('searchBar').style.display='none';
+  document.getElementById('btnHome').classList.add('active');
+  document.getElementById('btnSearch').classList.remove('active');
+  render(data);
+}
+function filterFoto(){
+  let q = document.getElementById('cari').value.toLowerCase();
+  render(data.filter(p=>p.user.toLowerCase().includes(q)));
+}
+render(data);
 </script>
 </body>
 </html>
