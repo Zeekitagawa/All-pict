@@ -42,158 +42,147 @@ nav button.active{background:#fff;color:#111;font-weight:700}
 </style>
 </head>
 <body>
-
 <header>
-  <button onclick="document.getElementById('fileInput').click()">+</button>
-  <h1>All<span>-pict</span></h1>
-  <button class="chat" onclick="alert('Chat masih coming soon 💬')">💬</button>
+<button onclick="document.getElementById('fileInput').click()">+</button>
+<h1>All<span>-pict</span></h1>
+<button class="chat" onclick="alert('Chat masih coming soon')">Chat</button>
 </header>
 <input type="file" id="fileInput" accept="image/*" hidden>
-
-<div class="tabs" id="tabs">
-  <button class="active" onclick="setFilter('Semua',this)">Semua</button>
-  <button onclick="setFilter('Anime',this)">Anime</button>
-  <button onclick="setFilter('Aesthetic',this)">Aesthetic</button>
-  <button onclick="setFilter('Kamu',this)">Punya Kamu</button>
+<div class="tabs">
+<button class="active" onclick="setFilter('Semua',this)">Semua</button>
+<button onclick="setFilter('Anime',this)">Anime</button>
+<button onclick="setFilter('Aesthetic',this)">Aesthetic</button>
+<button onclick="setFilter('Kamu',this)">Punya Kamu</button>
 </div>
-
 <div id="searchBar"><input id="cari" placeholder="Cari foto / nama..." oninput="render()"></div>
-
 <div id="profileView" style="display:none">
-  <div class="profileHead">
-    <img id="profImg" src="https://picsum.photos/200/200?random=99">
-    <h2 id="profName" style="margin-top:10px">Zee Kitagawa</h2>
-    <p style="color:#888">@zeekitagawa • <span id="profCount">0</span> foto</p>
-    <button onclick="editProfil()" style="margin-top:12px;padding:10px 20px;border-radius:999px;border:0;background:#111;color:#fff">Edit Profil</button>
-    <button onclick="hapusSemua()" style="margin-top:8px;padding:10px 20px;border-radius:999px;border:1px solid #ff3b30;background:#fff;color:#ff3b30">Hapus Semua Foto</button>
-  </div>
+<div class="profileHead">
+<img id="profImg" src="https://picsum.photos/200/200?random=99">
+<h2 id="profName" style="margin-top:10px">Zee Kitagawa</h2>
+<p style="color:#888">@zeekitagawa - <span id="profCount">0</span> foto</p>
+<button onclick="editProfil()" style="margin-top:12px;padding:10px 20px;border-radius:999px;border:0;background:#111;color:#fff">Edit Profil</button>
+<button onclick="hapusSemua()" style="margin-top:8px;padding:10px 20px;border-radius:999px;border:1px solid #ff3b30;background:#fff;color:#ff3b30">Hapus Semua Foto</button>
 </div>
-
+</div>
 <div class="masonry" id="feed"></div>
 <div id="emptyState" class="empty" style="display:none">
-  <div class="big">📷</div>
-  <b style="color:#111;font-size:18px">Belum ada foto</b>
-  <p style="margin-top:8px">Pencet tombol + di atas buat upload foto pertama kamu!</p>
+<div class="big">📷</div>
+<b style="color:#111;font-size:18px">Belum ada foto</b>
+<p style="margin-top:8px">Pencet tombol + di atas buat upload foto pertama kamu!</p>
 </div>
-
 <nav>
-  <button class="active" id="btnHome" onclick="showHome()">🏠 Home</button>
-  <button id="btnSearch" onclick="showSearch()">🔍 Cari</button>
-  <button id="btnProfil" onclick="showProfil()">👤 Profil</button>
+<button class="active" id="btnHome" onclick="showHome()">Home</button>
+<button id="btnSearch" onclick="showSearch()">Cari</button>
+<button id="btnProfil" onclick="showProfil()">Profil</button>
 </nav>
-
 <div class="modal" id="modalUpload">
-  <div class="sheet">
-    <h3>Upload Baru</h3>
-    <img id="previewImg" style="width:100%;border-radius:12px;display:none;margin-top:10px">
-    <input id="upJudul" placeholder="Judul foto...">
-    <select id="upKat"><option>Anime</option><option>Aesthetic</option></select>
-    <button onclick="simpanUpload()">Posting</button>
-    <button onclick="tutupModal()" style="background:#f2f2f2;color:#111">Batal</button>
-  </div>
+<div class="sheet">
+<h3>Upload Baru</h3>
+<img id="previewImg" style="width:100%;border-radius:12px;display:none;margin-top:10px">
+<input id="upJudul" placeholder="Judul foto...">
+<select id="upKat"><option>Anime</option><option>Aesthetic</option></select>
+<button onclick="simpanUpload()">Posting</button>
+<button onclick="tutupModal()" style="background:#f2f2f2;color:#111">Batal</button>
 </div>
-
+</div>
 <div class="modal" id="modalProfil">
-  <div class="sheet">
-    <h3>Edit Profil</h3>
-    <input id="editNama" placeholder="Nama kamu">
-    <input id="editFoto" placeholder="Link foto profil">
-    <button onclick="simpanProfil()">Simpan Profil</button>
-    <button onclick="tutupModal()" style="background:#f2f2f2;color:#111">Batal</button>
-  </div>
+<div class="sheet">
+<h3>Edit Profil</h3>
+<input id="editNama" placeholder="Nama kamu">
+<input id="editFoto" placeholder="Link foto profil">
+<button onclick="simpanProfil()">Simpan Profil</button>
+<button onclick="tutupModal()" style="background:#f2f2f2;color:#111">Batal</button>
 </div>
-
+</div>
 <div class="modal center" id="modalDetail">
-  <div class="sheet">
-    <img id="dImg" class="detailImg">
-    <div style="display:flex;align-items:center;gap:8px;margin-top:12px"><div id="dAva" style="width:32px;height:32px;border-radius:50%;background:#ff3b30;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">Z</div><b id="dUser"></b><span id="dKat" class="chip"></span></div>
-    <h3 id="dJudul" style="margin-top:8px"></h3>
-    <div style="display:flex;gap:8px;margin-top:12px">
-      <button onclick="likeDetail()" id="dLike" style="flex:1">❤️ Like</button>
-      <button onclick="downloadDetail()" style="flex:1;background:#f2f2f2;color:#111">⬇️ Download</button>
-    </div>
-    <h4 style="margin-top:16px">Komentar</h4>
-    <div id="dKomen"></div>
-    <div style="display:flex;gap:8px"><input id="inKomen" placeholder="Tulis komentar..."><button onclick="kirimKomen()" style="width:90px">Kirim</button></div>
-    <button onclick="tutupModal()" style="background:#f2f2f2;color:#111">Tutup</button>
-  </div>
+<div class="sheet">
+<img id="dImg" class="detailImg">
+<div style="display:flex;align-items:center;gap:8px;margin-top:12px"><div id="dAva" style="width:32px;height:32px;border-radius:50%;background:#ff3b30;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">Z</div><b id="dUser"></b><span id="dKat" class="chip"></span></div>
+<h3 id="dJudul" style="margin-top:8px"></h3>
+<div style="display:flex;gap:8px;margin-top:12px">
+<button onclick="likeDetail()" id="dLike" style="flex:1">Like</button>
+<button onclick="downloadDetail()" style="flex:1;background:#f2f2f2;color:#111">Download</button>
 </div>
-
+<h4 style="margin-top:16px">Komentar</h4>
+<div id="dKomen"></div>
+<div style="display:flex;gap:8px"><input id="inKomen" placeholder="Tulis komentar..."><button onclick="kirimKomen()" style="width:90px">Kirim</button></div>
+<button onclick="tutupModal()" style="background:#f2f2f2;color:#111">Tutup</button>
+</div>
+</div>
 <script>
-// V3 - MULAI DARI KOSONG, GA ADA FOTO BAWAAN LAGI
-let data = JSON.parse(localStorage.getItem('allpict_data_v3')||'null') || [];
-let profil = JSON.parse(localStorage.getItem('allpict_profil')||'null') || {nama:"Zee Kitagawa",foto:"https://picsum.photos/200/200?random=99"};
-let filter='Semua';
-let tempImg=null;
-let detailIdx=-1;
-
-function save(){ localStorage.setItem('allpict_data_v3',JSON.stringify(data)); localStorage.setItem('allpict_profil',JSON.stringify(profil)); }
-function setFilter(f,el){ filter=f; document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); if(el) el.classList.add('active'); render(); }
+var data = JSON.parse(localStorage.getItem('allpict_data_v3') || 'null') || [];
+var profil = JSON.parse(localStorage.getItem('allpict_profil') || 'null') || {nama:"Zee Kitagawa", foto:"https://picsum.photos/200/200?random=99"};
+var filter='Semua';
+var tempImg=null;
+var detailIdx=-1;
+function save(){ localStorage.setItem('allpict_data_v3', JSON.stringify(data)); localStorage.setItem('allpict_profil', JSON.stringify(profil)); }
+function setFilter(f, el){ filter=f; var btns=document.querySelectorAll('.tabs button'); for(var i=0;i<btns.length;i++){ btns[i].classList.remove('active'); } if(el) el.classList.add('active'); render(); }
 function render(){
-  let q=(document.getElementById('cari')?.value||'').toLowerCase();
-  let list=data.filter(p=>{
-    if(filter!=='Semua' && filter!=='Kamu' && p.kat!==filter) return false;
-    if(filter==='Kamu' && p.user!=='Kamu') return false;
-    if(q && !(p.judul+' '+p.user).toLowerCase().includes(q)) return false;
-    return true;
-  });
-  document.getElementById('feed').innerHTML=list.map((p)=>{
-    let idx=data.indexOf(p);
-    return `<div class="card" onclick="bukaDetail(${idx})"><img loading="lazy" src="${p.img}"><div class="like" onclick="event.stopPropagation();like(${idx})">❤️ ${p.like} • ${p.judul}</div><div class="info"><div class="ava">${p.user[0]}</div><b>${p.user}</b><span class="del" onclick="event.stopPropagation();hapus(${idx})">🗑️</span></div></div>`
-  }).join('');
-  // TAMPILIN EMPTY STATE KALO KOSONG
-  document.getElementById('emptyState').style.display = list.length===0 ? 'block' : 'none';
-  document.getElementById('profCount').innerText=data.filter(p=>p.user==='Kamu').length;
-  document.getElementById('profName').innerText=profil.nama;
-  document.getElementById('profImg').src=profil.foto;
+var q=(document.getElementById('cari').value || '').toLowerCase();
+var html='';
+for(var i=0;i<data.length;i++){
+var p=data[i];
+if(filter!=='Semua' && filter!=='Kamu' && p.kat!==filter) continue;
+if(filter==='Kamu' && p.user!=='Kamu') continue;
+if(q && (p.judul+' '+p.user).toLowerCase().indexOf(q)===-1) continue;
+html += '<div class="card" onclick="bukaDetail('+i+')"><img loading="lazy" src="'+p.img+'"><div class="like">Like '+p.like+' - '+p.judul+'</div><div class="info"><div class="ava">'+p.user.charAt(0)+'</div><b>'+p.user+'</b><span class="del" onclick="event.stopPropagation();hapus('+i+')">Hapus</span></div></div>';
+}
+document.getElementById('feed').innerHTML=html;
+var count=0;
+for(var j=0;j<data.length;j++){ if(data[j].user==='Kamu') count++; }
+document.getElementById('emptyState').style.display = (html==='') ? 'block' : 'none';
+document.getElementById('profCount').innerText=count;
+document.getElementById('profName').innerText=profil.nama;
+document.getElementById('profImg').src=profil.foto;
 }
 function like(i){ data[i].like++; save(); render(); if(detailIdx===i) updateDetail(); }
 function hapus(i){ if(confirm('Hapus foto ini?')){ data.splice(i,1); save(); render(); } }
-function hapusSemua(){ if(confirm('Hapus SEMUA foto? Ga bisa dibalikin loh!')){ data=[]; save(); render(); } }
+function hapusSemua(){ if(confirm('Hapus SEMUA foto?')){ data=[]; save(); render(); } }
 function bukaDetail(i){
-  detailIdx=i; let p=data[i];
-  document.getElementById('dImg').src=p.img;
-  document.getElementById('dUser').innerText=p.user;
-  document.getElementById('dAva').innerText=p.user[0];
-  document.getElementById('dJudul').innerText=p.judul;
-  document.getElementById('dKat').innerText=p.kat;
-  updateDetail();
-  document.getElementById('modalDetail').classList.add('open');
+detailIdx=i; var p=data[i];
+document.getElementById('dImg').src=p.img;
+document.getElementById('dUser').innerText=p.user;
+document.getElementById('dAva').innerText=p.user.charAt(0);
+document.getElementById('dJudul').innerText=p.judul;
+document.getElementById('dKat').innerText=p.kat;
+updateDetail();
+document.getElementById('modalDetail').classList.add('open');
 }
 function updateDetail(){
-  let p=data[detailIdx]; if(!p) return;
-  document.getElementById('dLike').innerText=`❤️ Like (${p.like})`;
-  document.getElementById('dKomen').innerHTML=(p.komen||[]).map(k=>`<div class="comment"><b>${k.u}</b><br>${k.t}</div>`).join('') || '<p style="color:#888;font-size:13px;margin-top:8px">Belum ada komentar</p>';
+var p=data[detailIdx]; if(!p) return;
+document.getElementById('dLike').innerText='Like ('+p.like+')';
+var kh='';
+if(p.komen){ for(var i=0;i<p.komen.length;i++){ kh += '<div class="comment"><b>'+p.komen[i].u+'</b><br>'+p.komen[i].t+'</div>'; } }
+if(kh==='') kh='<p style="color:#888;font-size:13px;margin-top:8px">Belum ada komentar</p>';
+document.getElementById('dKomen').innerHTML=kh;
 }
 function likeDetail(){ like(detailIdx); }
 function kirimKomen(){
-  let v=document.getElementById('inKomen').value.trim(); if(!v) return;
-  if(!data[detailIdx].komen) data[detailIdx].komen=[];
-  data[detailIdx].komen.push({u:profil.nama.split(' ')[0], t:v});
-  document.getElementById('inKomen').value=''; save(); updateDetail(); render();
+var v=document.getElementById('inKomen').value.trim(); if(!v) return;
+if(!data[detailIdx].komen) data[detailIdx].komen=[];
+data[detailIdx].komen.push({u:profil.nama.split(' ')[0], t:v});
+document.getElementById('inKomen').value=''; save(); updateDetail(); render();
 }
 function downloadDetail(){
-  let a=document.createElement('a'); a.href=data[detailIdx].img; a.download='allpict.jpg'; a.target='_blank'; a.click();
+var a=document.createElement('a'); a.href=data[detailIdx].img; a.download='allpict.jpg'; a.target='_blank'; a.click();
 }
-function tutupModal(){ document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open')); }
-
-document.getElementById('fileInput').addEventListener('change',e=>{
-  let f=e.target.files[0]; if(!f) return;
-  let r=new FileReader(); r.onload=()=>{ tempImg=r.result; document.getElementById('previewImg').src=tempImg; document.getElementById('previewImg').style.display='block'; document.getElementById('modalUpload').classList.add('open'); }; r.readAsDataURL(f); e.target.value='';
+function tutupModal(){ var ms=document.querySelectorAll('.modal'); for(var i=0;i<ms.length;i++){ ms[i].classList.remove('open'); } }
+document.getElementById('fileInput').addEventListener('change', function(e){
+var f=e.target.files[0]; if(!f) return;
+var r=new FileReader(); r.onload=function(){ tempImg=r.result; document.getElementById('previewImg').src=tempImg; document.getElementById('previewImg').style.display='block'; document.getElementById('modalUpload').classList.add('open'); }; r.readAsDataURL(f); e.target.value='';
 });
 function simpanUpload(){
-  let j=document.getElementById('upJudul').value||'Foto Kamu';
-  let k=document.getElementById('upKat').value;
-  data.unshift({img:tempImg,user:"Kamu",judul:j,kat:k,like:0,komen:[]}); save(); render(); tutupModal(); alert('Berhasil di-upload!');
-  document.getElementById('upJudul').value='';
+var j=document.getElementById('upJudul').value || 'Foto Kamu';
+var k=document.getElementById('upKat').value;
+data.unshift({img:tempImg, user:"Kamu", judul:j, kat:k, like:0, komen:[]}); save(); render(); tutupModal(); alert('Berhasil di-upload!');
+document.getElementById('upJudul').value='';
 }
 function showHome(){ document.getElementById('profileView').style.display='none'; document.getElementById('feed').style.display='block'; document.getElementById('searchBar').style.display='none'; setActive('btnHome'); filter='Semua'; render(); }
-function showSearch(){ document.getElementById('profileView').style.display='none'; document.getElementById('feed').style.display='block'; document.getElementById('searchBar').style.display='block'; setActive('btnSearch'); setTimeout(()=>document.getElementById('cari').focus(),100); }
+function showSearch(){ document.getElementById('profileView').style.display='none'; document.getElementById('feed').style.display='block'; document.getElementById('searchBar').style.display='block'; setActive('btnSearch'); }
 function showProfil(){ document.getElementById('profileView').style.display='block'; document.getElementById('searchBar').style.display='none'; filter='Kamu'; render(); setActive('btnProfil'); }
-function setActive(id){ ['btnHome','btnSearch','btnProfil'].forEach(b=>document.getElementById(b).classList.remove('active')); document.getElementById(id).classList.add('active'); }
+function setActive(id){ var ids=['btnHome','btnSearch','btnProfil']; for(var i=0;i<ids.length;i++){ document.getElementById(ids[i]).classList.remove('active'); } document.getElementById(id).classList.add('active'); }
 function editProfil(){ document.getElementById('editNama').value=profil.nama; document.getElementById('editFoto').value=profil.foto; document.getElementById('modalProfil').classList.add('open'); }
-function simpanProfil(){ profil.nama=document.getElementById('editNama').value||profil.nama; profil.foto=document.getElementById('editFoto').value||profil.foto; save(); render(); tutupModal(); }
-
+function simpanProfil(){ profil.nama=document.getElementById('editNama').value || profil.nama; profil.foto=document.getElementById('editFoto').value || profil.foto; save(); render(); tutupModal(); }
 render();
 </script>
 </body>
