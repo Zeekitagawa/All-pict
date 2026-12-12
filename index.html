@@ -78,7 +78,6 @@ body.dark .boardCard{background:#222}
 <input type="file" id="editFotoFile" accept="image/*" hidden>
 <div id="searchBar"><input id="cari" placeholder="Cari Kurumi, Toshiro, Gojo..." oninput="render()"></div>
 <div class="topTabs" id="topTabs"></div>
-
 <div id="profileView" style="display:none">
 <div class="profileHead">
 <img id="profImg" src="https://picsum.photos/200/200?random=99">
@@ -95,29 +94,19 @@ body.dark .boardCard{background:#222}
 <div id="boardList" class="boardGrid"></div>
 </div>
 </div>
-
 <div class="masonry" id="feed"></div>
 <div id="emptyState" class="empty"><div class="big">📷</div><b style="font-size:18px">Belum ada foto</b><p style="margin-top:8px">Pencet tombol + di atas!</p></div>
-
 <nav>
 <button class="active" id="btnHome" onclick="showHome()">Home</button>
 <button id="btnSearch" onclick="showSearch()">Cari</button>
 <button id="btnProfil" onclick="showProfil()">Profil</button>
 </nav>
-
-<!-- MODAL UPLOAD -->
 <div class="modal" id="modalUpload"><div class="sheet"><h3>Upload Baru</h3><div id="previewList"></div><input id="upJudul" placeholder="Judul foto..."><textarea id="upCaption" placeholder="Caption..."></textarea><select id="upKat"><option>Kurumi</option><option>Toshiro</option><option>Gojo</option><option>Waifu</option><option>Meme</option><option>Game</option></select><button onclick="simpanUpload()">Posting</button><button onclick="tutupModal()" style="background:#f2f2f2;color:#111">Batal</button></div></div>
-
-<!-- MODAL PROFIL -->
 <div class="modal" id="modalProfil"><div class="sheet"><h3>Edit Profil</h3>
 <div style="text-align:center"><img id="editPreview" src="" style="width:100px;height:100px;border-radius:50%;object-fit:cover;background:#eee"><br><button onclick="document.getElementById('editFotoFile').click()" style="background:#f2f2f2;color:#111">📷 Pilih dari Galeri</button></div>
 <input id="editNama" placeholder="Nama kamu">
 <button onclick="simpanProfil()">Simpan Profil</button><button onclick="tutupModal()" style="background:#f2f2f2;color:#111">Batal</button></div></div>
-
-<!-- MODAL DETAIL -->
 <div class="modal center" id="modalDetail"><div class="sheet"><img id="dImg" class="detailImg"><div style="display:flex;align-items:center;gap:8px;margin-top:12px"><div id="dAva" style="width:32px;height:32px;border-radius:50%;background:#ff3b30;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">Z</div><b id="dUser"></b><span id="dKat" class="chip"></span></div><h3 id="dJudul" style="margin-top:8px"></h3><p id="dCaption" style="color:#666;font-size:14px;margin-top:6px"></p><div style="display:flex;gap:8px;margin-top:12px"><button onclick="likeDetail()" id="dLike" style="flex:1">Like</button><button onclick="simpanKeBoardDariDetail()" style="flex:1;background:#ff3b30">📌 Simpan</button></div><h4 style="margin-top:16px">Komentar</h4><div id="dKomen"></div><div style="display:flex;gap:8px"><input id="inKomen" placeholder="Tulis komentar..."><button onclick="kirimKomen()" style="width:90px">Kirim</button></div><button onclick="tutupModal()" style="background:#f2f2f2;color:#111">Tutup</button></div></div>
-
-<!-- MODAL MENU -->
 <div class="modal" id="modalMenu"><div class="sheet">
 <div style="text-align:right"><button onclick="tutupModal()" style="width:40px;padding:6px;background:#f2f2f2;color:#111;border-radius:50%">✕</button></div>
 <img id="mImg" class="menuThumb">
@@ -129,16 +118,9 @@ body.dark .boardCard{background:#222}
 <div class="menuItem" onclick="menuLaporkan()">🚩 Laporkan</div>
 <div class="menuItem danger" onclick="menuHapus()">🗑️ Hapus foto ini</div>
 </div></div>
-
-<!-- MODAL SIMPAN KE BOARD -->
 <div class="modal" id="modalBoard"><div class="sheet"><h3>Simpan ke Board</h3><div id="boardPilih"></div><input id="boardBaru" placeholder="Bikin Board baru, misal: Board Gojo"><button onclick="buatBoardBaru()">+ Bikin Board</button><button onclick="tutupModal()" style="background:#f2f2f2;color:#111">Batal</button></div></div>
-
-<!-- MODAL AKUN / LOGIN -->
 <div class="modal" id="modalAkun"><div class="sheet"><h3>Ganti Akun</h3><p style="color:#888;font-size:13px">Pilih akun, atau bikin akun baru!</p><div id="akunList"></div><input id="akunBaru" placeholder="Nama akun baru..."><button onclick="tambahAkun()">+ Tambah Akun</button><h4 style="margin-top:16px">Orang yang bisa kamu follow</h4><div id="followList"></div><button onclick="tutupModal()" style="background:#f2f2f2;color:#111">Tutup</button></div></div>
-
-<!-- MODAL ISI BOARD -->
 <div class="modal" id="modalIsiBoard"><div class="sheet"><h3 id="judulBoardIsi">Board</h3><div id="isiBoardList"></div><button onclick="tutupModal()" style="background:#f2f2f2;color:#111">Tutup</button></div></div>
-
 <script>
 var KEY='allpict_v10_';
 var seed=[
@@ -163,7 +145,7 @@ var tempImgs=[], detailIdx=-1, menuIdx=-1, tempProfilFoto="", simpanIdx=-1, boar
 var dark=localStorage.getItem(KEY+'dark')==='1';
 if(dark){ document.body.classList.add('dark'); document.getElementById('btnDark').innerText='☀️'; }
 function toggleDark(){ dark=!dark; localStorage.setItem(KEY+'dark',dark?'1':'0'); document.body.classList.toggle('dark',dark); document.getElementById('btnDark').innerText=dark?'☀️':'🌙'; }
-function save(){ try{ localStorage.setItem(KEY+'data',JSON.stringify(data)); localStorage.setItem(KEY+'boards',JSON.stringify(boards)); localStorage.setItem(KEY+'akuns',JSON.stringify(akuns)); localStorage.setItem(KEY+'akunAktif',akunAktif); localStorage.setItem(KEY+'follows',JSON.stringify(follows)); localStorage.setItem(KEY+'fotoKecil',profil.foto); return true; }catch(e){ alert('Memori penuh!'); return false; } }
+function save(){ try{ localStorage.setItem(KEY+'data',JSON.stringify(data)); localStorage.setItem(KEY+'boards',JSON.stringify(boards)); localStorage.setItem(KEY+'akuns',JSON.stringify(akuns)); localStorage.setItem(KEY+'akunAktif',akunAktif); localStorage.setItem(KEY+'follows',JSON.stringify(follows)); localStorage.setItem(KEY+'fotoKecil',profil.foto); return true; }catch(e){ alert('Memori penuh! Foto kegedean, coba foto yang lebih kecil ya!'); return false; } }
 function renderTabs(){
   var tabs=['Semua','Trending 🔥','Kurumi','Toshiro','Gojo','Waifu','Meme','Mengikuti'];
   var h='';
@@ -174,7 +156,6 @@ function setTab(t){ tabAtas=t; showHome(); render(); }
 function getList(){
   var list=data.slice();
   var q=(document.getElementById('cari').value||'').toLowerCase();
-  if(tabProfil==='foto' && filter==='Kamu'){ list=list.filter(function(p){ return p.user==='Kamu' || p.user===akunAktif; }); }
   if(tabAtas==='Trending 🔥'){ list.sort(function(a,b){ return b.like-a.like; }); }
   else if(tabAtas==='Mengikuti'){ list=list.filter(function(p){ return follows.indexOf(p.user)!==-1; }); }
   else if(tabAtas!=='Semua'){ list=list.filter(function(p){ return p.kat===tabAtas; }); }
@@ -183,13 +164,14 @@ function getList(){
 }
 function render(){
   renderTabs();
-  var list=getList();
-  var html='';
-  // Di profil, kalo tab board, feed disembunyikan
   var diProfil=document.getElementById('profileView').style.display==='block';
   if(diProfil && tabProfil==='board'){ document.getElementById('feed').style.display='none'; document.getElementById('emptyState').style.display='none'; renderBoards(); }
   else{
     document.getElementById('feed').style.display='block';
+    var list=getList();
+    // Kalau di profil, cuma tampilkan foto sendiri
+    if(diProfil){ list=list.filter(function(p){ return p.user==='Kamu' || p.user===akunAktif; }); }
+    var html='';
     list.forEach(function(p){
       var idx=data.indexOf(p);
       var isFollow=follows.indexOf(p.user)!==-1;
@@ -244,21 +226,57 @@ function bukaAkun(){
 }
 function gantiAkun(nama){ akunAktif=nama; profil.nama=nama; save(); tutupModal(); render(); alert('Halo, '+nama+'!'); }
 function tambahAkun(){ var n=document.getElementById('akunBaru').value.trim(); if(!n) return; if(akuns.indexOf(n)===-1) akuns.push(n); document.getElementById('akunBaru').value=''; gantiAkun(n); bukaAkun(); }
-function fileToDataURL(file,cb){ var r=new FileReader(); r.onload=function(){ var img=new Image(); img.onload=function(){ var max=900,w=img.width,h=img.height; if(w>max||h>max){ var ratio=Math.min(max/w,max/h); w=Math.round(w*ratio); h=Math.round(h*ratio); } var c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h); cb(c.toDataURL('image/jpeg',0.7)); }; img.src=r.result; }; r.readAsDataURL(file); }
+// FIX UPLOAD: Langsung FileReader, tanpa canvas yang sering gagal!
+function bacaFile(file, cb){
+  var r=new FileReader();
+  r.onload=function(){ cb(r.result); };
+  r.onerror=function(){ alert('Gagal baca file! Coba foto lain!'); };
+  r.readAsDataURL(file);
+}
 document.getElementById('fileInput').addEventListener('change',function(e){
-  tempImgs=[]; var files=e.target.files; if(!files.length) return; var done=0;
-  for(var i=0;i<files.length;i++){ (function(f){ fileToDataURL(f,function(url){ tempImgs.push(url); done++; if(done===files.length){ var ph=''; tempImgs.forEach(function(u){ ph+='<img src="'+u+'" style="width:80px;height:80px;object-fit:cover;border-radius:10px;margin:4px">'; }); document.getElementById('previewList').innerHTML=ph; document.getElementById('modalUpload').classList.add('open'); } }); })(files[i]); }
+  tempImgs=[];
+  var files=e.target.files;
+  if(!files || !files.length){ return; }
+  var done=0;
+  for(var i=0;i<files.length;i++){
+    (function(f){
+      bacaFile(f,function(url){
+        tempImgs.push(url); done++;
+        if(done===files.length){
+          var ph=''; tempImgs.forEach(function(u){ ph+='<img src="'+u+'" style="width:80px;height:80px;object-fit:cover;border-radius:10px;margin:4px">'; });
+          document.getElementById('previewList').innerHTML=ph;
+          document.getElementById('modalUpload').classList.add('open');
+        }
+      });
+    })(files[i]);
+  }
   e.target.value='';
 });
 document.getElementById('editFotoFile').addEventListener('change',function(e){
-  var f=e.target.files[0]; if(!f) return; fileToDataURL(f,function(url){ var img=new Image(); img.onload=function(){ var c=document.createElement('canvas'); var s=200; c.width=s; c.height=s; var min=Math.min(img.width,img.height); var sx=(img.width-min)/2, sy=(img.height-min)/2; c.getContext('2d').drawImage(img,sx,sy,min,min,0,0,s,s); tempProfilFoto=c.toDataURL('image/jpeg',0.6); document.getElementById('editPreview').src=tempProfilFoto; }; img.src=url; }); e.target.value='';
+  var f=e.target.files[0]; if(!f) return;
+  bacaFile(f,function(url){ tempProfilFoto=url; document.getElementById('editPreview').src=url; });
+  e.target.value='';
 });
 function simpanUpload(){
-  if(!tempImgs.length){ alert('Pilih foto dulu!'); return; }
-  var j=document.getElementById('upJudul').value||'Foto Kamu'; var cap=document.getElementById('upCaption').value||''; var k=document.getElementById('upKat').value;
+  if(!tempImgs.length){ alert('Pilih foto dulu! Pencet + terus pilih foto!'); return; }
+  var j=document.getElementById('upJudul').value||'Foto Kamu';
+  var cap=document.getElementById('upCaption').value||'';
+  var k=document.getElementById('upKat').value;
   for(var i=tempImgs.length-1;i>=0;i--){ data.unshift({img:tempImgs[i],user:akunAktif,judul:j,caption:cap,kat:k,like:0,komen:[]}); }
   if(!save()){ data.splice(0,tempImgs.length); return; }
-  filter='Semua'; showHome(); render(); tutupModal(); alert(tempImgs.length+' foto berhasil!'); document.getElementById('upJudul').value=''; document.getElementById('upCaption').value=''; document.getElementById('previewList').innerHTML=''; tempImgs=[];
+  // FIX PENTING: Reset semua filter biar foto langsung keliatan!
+  tabAtas='Semua';
+  filter='Semua';
+  tabProfil='foto';
+  document.getElementById('cari').value='';
+  document.getElementById('upJudul').value='';
+  document.getElementById('upCaption').value='';
+  document.getElementById('previewList').innerHTML='';
+  tempImgs=[];
+  tutupModal();
+  showHome();
+  render();
+  alert('Berhasil upload! Cek paling atas!');
 }
 function showHome(){ document.getElementById('profileView').style.display='none'; document.getElementById('feed').style.display='block'; document.getElementById('searchBar').style.display='none'; setActive('btnHome'); filter='Semua'; tabProfil='foto'; render(); }
 function showSearch(){ document.getElementById('profileView').style.display='none'; document.getElementById('feed').style.display='block'; document.getElementById('searchBar').style.display='block'; setActive('btnSearch'); }
@@ -269,4 +287,4 @@ function simpanProfil(){ profil.nama=document.getElementById('editNama').value||
 render();
 </script>
 </body>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          </html>
+</html>
