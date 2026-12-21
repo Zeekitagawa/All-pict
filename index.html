@@ -217,6 +217,13 @@ let state = {
   dark: false
 };
 
+
+const SB_URL='https://zvmdotavqwgmqjdpgtrb.supabase.co';
+const SB_KEY='sb_publishable_nnEEVjDGEyW4y6a8pkiyRQ_3Dr-TWDU';
+async function sb(path,opt={}){const r=await fetch(SB_URL+'/rest/v1/'+path,{...opt,headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=representation',...(opt.headers||{})}});if(!r.ok)throw new Error(await r.text());const t=await r.text();return t?JSON.parse(t):null;}
+async function loadRemote(){try{setStatus('Memuat foto dari server...');const rows=await sb('posts?select=*&order=created_at.desc');state.data=rows.map(r=>({id:r.id,img:r.img,user:r.user||r.username||'Anonim',judul:r.judul||'Foto',caption:r.caption||'',kat:r.kat||'',like:r.like_count||0,komen:r.komen||[]}));setStatus('');render();}catch(e){setStatus('Gagal muat dari server: '+e.message);}}
+async function syncPost(post){if(typeof post.id!=='number')return;try{await sb('posts?id=eq.'+post.id,{method:'PATCH',body:JSON.stringify({like_count:post.like,komen:post.komen})});}catch(e){}}
+
 let tabProfil = 'foto';
 let tempImgs = [], detailIdx = -1, menuIdx = -1, tempProfilFoto = '', simpanIdx = -1;
 let db = null;
@@ -274,13 +281,14 @@ async function loadState() {
   }
   applyDark();
   render();
+  loadRemote();
 }
 
 async function saveState() {
-  const okIDB = await idbSet('app_state', state);
+  const okIDB = await idbSet('app_state', {...state, data: []});
   if (okIDB) { setStatus(''); return true; }
   try {
-    localStorage.setItem(KEY + 'state', JSON.stringify(state));
+    localStorage.setItem(KEY + 'state', JSON.stringify({...state, data: []}));
     setStatus('');
     return true;
   } catch (e) {
@@ -379,24 +387,16 @@ async function simpanUpload() {
   const caption = (document.getElementById('upCaption').value || '').trim();
   const kat = document.getElementById('upKat').value;
 
-  const added = tempImgs.map((img, i) => ({
-    id: 'u_' + Date.now() + '_' + i,
-    img,
-    user: state.akunAktif,
-    judul,
-    caption,
-    kat,
-    like: 0,
-    komen: []
-  }));
-
-  state.data = added.concat(state.data);
-  const ok = await saveState();
-
+  btn.textContent = 'Upload ke server...';
+  let ok = true;
+  try {
+    const rows = tempImgs.map((img) => ({img, user: state.akunAktif, judul, caption, kat, like_count: 0, komen: []}));
+    await sb('posts', {method:'POST', body: JSON.stringify(rows)});
+    await loadRemote();
+  } catch(e) { ok=false; setStatus('Gagal upload: '+e.message); }
   btn.disabled = false;
   btn.textContent = 'Posting';
-
-  if (!ok) { state.data.splice(0, added.length); return; }
+  if (!ok) return;
 
   tempImgs = [];
   tabProfil = 'foto';
@@ -505,13 +505,13 @@ function updateDetail() {
     ? p.komen.map((k) => `<div class="comment"><b>${k.u}</b><br>${k.t}</div>`).join('')
     : '<p style="color:#888;font-size:13px;margin-top:8px">Belum ada komentar</p>';
 }
-function likeDetail() { state.data[detailIdx].like++; saveState(); render(); updateDetail(); }
+function likeDetail() { state.data[detailIdx].like++; syncPost(state.data[detailIdx]); render(); updateDetail(); }
 function kirimKomen() {
   const v = document.getElementById('inKomen').value.trim();
   if (!v) return;
   state.data[detailIdx].komen.push({u: state.akunAktif.split(' ')[0], t: v});
   document.getElementById('inKomen').value = '';
-  saveState(); updateDetail();
+  syncPost(state.data[detailIdx]); updateDetail();
 }
 function tutupModal() { document.querySelectorAll('.modal').forEach((m) => m.classList.remove('open')); }
 function bukaMenu(i) { menuIdx = i; document.getElementById('mImg').src = state.data[i].img; document.getElementById('modalMenu').classList.add('open'); }
@@ -547,7 +547,7 @@ function bukaIsiBoard(i) {
 }
 function menuBagikan() { tutupModal(); navigator.share ? navigator.share({title:state.data[menuIdx].judul,url:location.href}) : alert('Link: ' + location.href); }
 function menuUnduh() { const a = document.createElement('a'); a.href = state.data[menuIdx].img; a.download = 'allpict.jpg'; a.click(); tutupModal(); }
-function menuHapus() { const idx = menuIdx; tutupModal(); if (confirm('Hapus foto ini?')) { state.data.splice(idx,1); saveState(); render(); } }
+async function menuHapus() { const idx = menuIdx; const post=state.data[idx]; tutupModal(); if (confirm('Hapus foto ini?')) { if(typeof post.id==='number'){try{await sb('posts?id=eq.'+post.id,{method:'DELETE'});}catch(e){}} state.data.splice(idx,1); render(); } }
 
 function bukaAkun() {
   document.getElementById('akunList').innerHTML = state.akuns.map((a) =>
