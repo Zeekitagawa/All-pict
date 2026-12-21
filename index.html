@@ -68,6 +68,8 @@ body.dark .boardCard{background:#222}
 .statusBar{margin:8px 16px 0;padding:10px 12px;border-radius:12px;background:#fff4f3;color:#a41b12;font-size:13px;display:none}
 body.dark .statusBar{background:#331715;color:#ffb4ad}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/nsfwjs@4.2.1/dist/nsfwjs.min.js"></script>
 </head>
 <body>
 <header>
@@ -171,7 +173,7 @@ body.dark .statusBar{background:#331715;color:#ffb4ad}
     <div class="menuItem" onclick="menuSimpan()">📌 Simpan ke Board</div>
     <div class="menuItem" onclick="menuBagikan()">🔗 Bagikan</div>
     <div class="menuItem" onclick="menuUnduh()">⬇️ Unduh gambar</div>
-    <div class="menuItem danger" onclick="menuHapus()">🗑️ Hapus foto ini</div>
+    <div class="menuItem danger" id="menuHapusItem" onclick="menuHapus()">🗑️ Hapus foto ini</div>
   </div>
 </div>
 
@@ -384,6 +386,18 @@ document.getElementById('editFotoFile').addEventListener('change', async (e) => 
   }
 });
 
+
+let nsfwModel=null;
+async function cekSensor(dataUrl){
+ try{
+  if(!nsfwModel) nsfwModel=await nsfwjs.load();
+  const img=new Image(); img.src=dataUrl; await img.decode();
+  const pred=await nsfwModel.classify(img);
+  const get=n=>{const x=pred.find(p=>p.className===n);return x?x.probability:0;};
+  return (get('Porn')>0.6 || get('Hentai')>0.6);
+ }catch(e){ return false; }
+}
+
 async function simpanUpload() {
   if (!tempImgs.length) return;
   const btn = document.getElementById('btnPosting');
@@ -394,6 +408,10 @@ async function simpanUpload() {
   const caption = (document.getElementById('upCaption').value || '').trim();
   const kat = document.getElementById('upKat').value;
 
+  btn.textContent = 'Ngecek gambar...';
+  for (const img of tempImgs) {
+    if (await cekSensor(img)) { btn.disabled=false; btn.textContent='Posting'; setStatus('Foto ditolak: kedeteksi terlalu vulgar 🚫'); tutupModal(); return; }
+  }
   btn.textContent = 'Upload ke server...';
   let ok = true;
   try {
@@ -521,7 +539,7 @@ function kirimKomen() {
   syncPost(state.data[detailIdx]); updateDetail();
 }
 function tutupModal() { document.querySelectorAll('.modal').forEach((m) => m.classList.remove('open')); }
-function bukaMenu(i) { menuIdx = i; document.getElementById('mImg').src = state.data[i].img; document.getElementById('modalMenu').classList.add('open'); }
+function bukaMenu(i) { menuIdx = i; document.getElementById('mImg').src = state.data[i].img; document.getElementById('menuHapusItem').style.display = (state.data[i].user===state.akunAktif)?'block':'none'; document.getElementById('modalMenu').classList.add('open'); }
 function menuSimpan() { tutupModal(); bukaPilihBoard(menuIdx); }
 function simpanKeBoardDariDetail() { tutupModal(); bukaPilihBoard(detailIdx); }
 function bukaPilihBoard(idx) {
@@ -554,7 +572,7 @@ function bukaIsiBoard(i) {
 }
 function menuBagikan() { tutupModal(); navigator.share ? navigator.share({title:state.data[menuIdx].judul,url:location.href}) : alert('Link: ' + location.href); }
 function menuUnduh() { const a = document.createElement('a'); a.href = state.data[menuIdx].img; a.download = 'allpict.jpg'; a.click(); tutupModal(); }
-async function menuHapus() { const idx = menuIdx; const post=state.data[idx]; tutupModal(); if (confirm('Hapus foto ini?')) { if(typeof post.id==='number'){try{await sb('posts?id=eq.'+post.id,{method:'DELETE'});}catch(e){}} state.data.splice(idx,1); render(); } }
+async function menuHapus() { const idx = menuIdx; const post=state.data[idx]; if(post.user!==state.akunAktif) return alert('Ini foto orang lain, nggak bisa kamu hapus'); tutupModal(); if (confirm('Hapus foto ini?')) { if(typeof post.id==='number'){try{await sb('posts?id=eq.'+post.id,{method:'DELETE'});}catch(e){}} state.data.splice(idx,1); render(); } }
 
 function bukaAkun() {
   document.getElementById('akunList').innerHTML = state.akuns.map((a) =>
