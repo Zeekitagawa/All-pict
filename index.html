@@ -213,8 +213,8 @@ const DB_STORE = 'state';
 let state = {
   data: [],
   boards: [],
-  akuns: ['Zee Kitagawa'],
-  akunAktif: 'Zee Kitagawa',
+  akuns: [],
+  akunAktif: 'Kamu',
   follows: [],
   fotoProfil: 'https://picsum.photos/200/200?random=99',
   dark: false
@@ -281,6 +281,10 @@ async function loadState() {
       const raw = localStorage.getItem(KEY + 'state');
       if (raw) state = Object.assign(state, JSON.parse(raw));
     } catch (_) {}
+  }
+  if (!localStorage.getItem('allpict_nama')) {
+    const nama = (prompt('Nama kamu siapa? Buat nama akun di All-pict') || '').trim();
+    if (nama) { state.akunAktif = nama; if (!state.akuns.includes(nama)) state.akuns.push(nama); localStorage.setItem('allpict_nama', nama); saveState(); }
   }
   applyDark();
   render();
