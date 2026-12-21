@@ -70,6 +70,7 @@ body.dark .statusBar{background:#331715;color:#ffb4ad}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/nsfwjs@4.2.1/dist/nsfwjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head>
 <body>
 <header>
@@ -77,7 +78,7 @@ body.dark .statusBar{background:#331715;color:#ffb4ad}
   <h1>All<span>-pict</span></h1>
   <div style="display:flex;gap:6px">
     <button type="button" onclick="toggleDark()" id="btnDark">🌙</button>
-    <button type="button" onclick="bukaAkun()">👤</button>
+    <button type="button" onclick="document.getElementById('modalAuth').classList.add('open')">👤</button>
   </div>
 </header>
 
@@ -187,6 +188,19 @@ body.dark .statusBar{background:#331715;color:#ffb4ad}
   </div>
 </div>
 
+
+<div class="modal center" id="modalAuth"><div class="sheet">
+<h3 id="authJudul">Login All-pict</h3>
+<p style="color:#888;font-size:13px;margin-top:6px">Login biar foto kamu nggak bisa dihapus orang lain.</p>
+<input id="authNama" placeholder="Nama kamu (buat akun baru)">
+<input id="authEmail" type="email" placeholder="Email">
+<input id="authPass" type="password" placeholder="Password (min. 6 huruf)">
+<button type="button" onclick="doLogin()">Login</button>
+<button type="button" onclick="doRegister()" style="background:#ff3b30">Daftar Akun Baru</button>
+<button type="button" onclick="doLogout()" style="background:#f2f2f2;color:#111">Logout</button>
+<button type="button" onclick="tutupModal()" style="background:#f2f2f2;color:#111">Tutup</button>
+</div></div>
+
 <div class="modal" id="modalAkun">
   <div class="sheet">
     <h3>Ganti Akun</h3>
@@ -225,9 +239,17 @@ let state = {
 
 const SB_URL='https://zvmdotavqwgmqjdpgtrb.supabase.co';
 const SB_KEY='sb_publishable_nnEEVjDGEyW4y6a8pkiyRQ_3Dr-TWDU';
-async function sb(path,opt={}){const r=await fetch(SB_URL+'/rest/v1/'+path,{...opt,headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=representation',...(opt.headers||{})}});if(!r.ok)throw new Error(await r.text());const t=await r.text();return t?JSON.parse(t):null;}
-async function loadRemote(){try{setStatus('Memuat foto dari server...');const rows=await sb('posts?select=*&order=created_at.desc');state.data=rows.map(r=>({id:r.id,img:r.img,user:r.user||r.username||'Anonim',judul:r.judul||'Foto',caption:r.caption||'',kat:r.kat||'',like:r.like_count||0,komen:r.komen||[]}));setStatus('');render();}catch(e){setStatus('Gagal muat dari server: '+e.message);}}
+async function sb(path,opt={}){const r=await fetch(SB_URL+'/rest/v1/'+path,{...opt,headers:{apikey:SB_KEY,Authorization:'Bearer '+((await sbClient?.auth.getSession())?.data?.session?.access_token||SB_KEY),'Content-Type':'application/json',Prefer:'return=representation',...(opt.headers||{})}});if(!r.ok)throw new Error(await r.text());const t=await r.text();return t?JSON.parse(t):null;}
+async function loadRemote(){try{setStatus('Memuat foto dari server...');const rows=await sb('posts?select=*&order=created_at.desc');state.data=rows.map(r=>({id:r.id,img:r.img,user:r.user||r.username||'Anonim',judul:r.judul||'Foto',caption:r.caption||'',kat:r.kat||'',like:r.like_count||0,komen:r.komen||[],user_id:r.user_id}));setStatus('');render();}catch(e){setStatus('Gagal muat dari server: '+e.message);}}
 async function syncPost(post){if(typeof post.id!=='number')return;try{await sb('posts?id=eq.'+post.id,{method:'PATCH',body:JSON.stringify({like_count:post.like,komen:post.komen})});}catch(e){}}
+
+
+let sbClient=null, currentUser=null;
+function initAuth(){ sbClient=window.supabase.createClient(SB_URL,SB_KEY); sbClient.auth.getSession().then(async({data})=>{ currentUser=data.session?data.session.user:null; applyUser(); if(!currentUser) document.getElementById('modalAuth').classList.add('open'); }); sbClient.auth.onAuthStateChange((e,session)=>{ currentUser=session?session.user:null; applyUser(); render(); }); }
+function applyUser(){ if(currentUser){ const nama=(currentUser.user_metadata&&currentUser.user_metadata.nama)||currentUser.email.split('@')[0]; state.akunAktif=nama; if(!state.akuns.includes(nama))state.akuns.push(nama); localStorage.setItem('allpict_nama',nama);} }
+async function doRegister(){ const email=authEmail.value.trim(),password=authPass.value,nama=authNama.value.trim()||email.split('@')[0]; const {error}=await sbClient.auth.signUp({email,password,options:{data:{nama}}}); alert(error?error.message:'Akun jadi! Sekarang klik Login.'); }
+async function doLogin(){ const {error}=await sbClient.auth.signInWithPassword({email:authEmail.value.trim(),password:authPass.value}); if(error)alert(error.message); else {tutupModal(); loadRemote();} }
+async function doLogout(){ await sbClient.auth.signOut(); currentUser=null; alert('Udah logout'); tutupModal(); }
 
 let tabProfil = 'foto';
 let tempImgs = [], detailIdx = -1, menuIdx = -1, tempProfilFoto = '', simpanIdx = -1;
@@ -284,10 +306,7 @@ async function loadState() {
       if (raw) state = Object.assign(state, JSON.parse(raw));
     } catch (_) {}
   }
-  if (!localStorage.getItem('allpict_nama')) {
-    const nama = (prompt('Nama kamu siapa? Buat nama akun di All-pict') || '').trim();
-    if (nama) { state.akunAktif = nama; if (!state.akuns.includes(nama)) state.akuns.push(nama); localStorage.setItem('allpict_nama', nama); saveState(); }
-  }
+  initAuth();
   applyDark();
   render();
   loadRemote();
@@ -415,7 +434,7 @@ async function simpanUpload() {
   btn.textContent = 'Upload ke server...';
   let ok = true;
   try {
-    const rows = tempImgs.map((img) => ({img, user: state.akunAktif, judul, caption, kat, like_count: 0, komen: []}));
+    if(!currentUser){document.getElementById('modalAuth').classList.add('open'); throw new Error('Login dulu ya');} const rows = tempImgs.map((img) => ({img, user: state.akunAktif, user_id: currentUser.id, judul, caption, kat, like_count: 0, komen: []}));
     await sb('posts', {method:'POST', body: JSON.stringify(rows)});
     await loadRemote();
   } catch(e) { ok=false; setStatus('Gagal upload: '+e.message); }
@@ -539,7 +558,7 @@ function kirimKomen() {
   syncPost(state.data[detailIdx]); updateDetail();
 }
 function tutupModal() { document.querySelectorAll('.modal').forEach((m) => m.classList.remove('open')); }
-function bukaMenu(i) { menuIdx = i; document.getElementById('mImg').src = state.data[i].img; document.getElementById('menuHapusItem').style.display = (state.data[i].user===state.akunAktif)?'block':'none'; document.getElementById('modalMenu').classList.add('open'); }
+function bukaMenu(i) { menuIdx = i; document.getElementById('mImg').src = state.data[i].img; document.getElementById('menuHapusItem').style.display = (currentUser && state.data[i].user_id===currentUser.id)?'block':'none'; document.getElementById('modalMenu').classList.add('open'); }
 function menuSimpan() { tutupModal(); bukaPilihBoard(menuIdx); }
 function simpanKeBoardDariDetail() { tutupModal(); bukaPilihBoard(detailIdx); }
 function bukaPilihBoard(idx) {
@@ -572,7 +591,7 @@ function bukaIsiBoard(i) {
 }
 function menuBagikan() { tutupModal(); navigator.share ? navigator.share({title:state.data[menuIdx].judul,url:location.href}) : alert('Link: ' + location.href); }
 function menuUnduh() { const a = document.createElement('a'); a.href = state.data[menuIdx].img; a.download = 'allpict.jpg'; a.click(); tutupModal(); }
-async function menuHapus() { const idx = menuIdx; const post=state.data[idx]; if(post.user!==state.akunAktif) return alert('Ini foto orang lain, nggak bisa kamu hapus'); tutupModal(); if (confirm('Hapus foto ini?')) { if(typeof post.id==='number'){try{await sb('posts?id=eq.'+post.id,{method:'DELETE'});}catch(e){}} state.data.splice(idx,1); render(); } }
+async function menuHapus() { const idx = menuIdx; const post=state.data[idx]; if(!currentUser || post.user_id!==currentUser.id) return alert('Ini foto orang lain, nggak bisa kamu hapus'); tutupModal(); if (confirm('Hapus foto ini?')) { if(typeof post.id==='number'){try{await sb('posts?id=eq.'+post.id,{method:'DELETE'});}catch(e){}} state.data.splice(idx,1); render(); } }
 
 function bukaAkun() {
   document.getElementById('akunList').innerHTML = state.akuns.map((a) =>
