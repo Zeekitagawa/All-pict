@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.zeekitagawa.twa",
+        "sha256_cert_fingerprints": ["93:FF:2D:02:0B:83:22:39:89:D9:5D:63:7F:E9:07:21:D8:AC:BD:6C:02:78:F8:DE:E0:8F:C7:59:C4:60:6E:9C"]
+      }
+    }]
