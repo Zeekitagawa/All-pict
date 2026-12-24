@@ -78,7 +78,7 @@ body.dark .statusBar{background:#331715;color:#ffb4ad}
   <h1>All<span>-pict</span></h1>
   <div style="display:flex;gap:6px">
     <button type="button" onclick="toggleDark()" id="btnDark">🌙</button>
-    <button type="button" onclick="document.getElementById('modalAuth').classList.add('open')">👤</button>
+    <button type="button" id="btnAkun" onclick="document.getElementById('modalAuth').classList.add('open')">👤</button>
   </div>
 </header>
 
@@ -96,6 +96,7 @@ body.dark .statusBar{background:#331715;color:#ffb4ad}
     <p style="color:#888"><span id="profCount">0</span> foto • <span id="profFollow">0</span> mengikuti • <span id="profBoards">0</span> board</p>
     <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap">
       <button type="button" onclick="editProfil()" style="padding:10px 20px;border-radius:999px;border:0;background:#111;color:#fff">Edit Profil</button>
+      <button type="button" onclick="bukaSettings()" style="padding:10px 20px;border-radius:999px;border:1px solid #ddd;background:#fff;color:#111">⚙️ Pengaturan</button>
       <button type="button" onclick="resetTotal()" style="padding:10px 20px;border-radius:999px;border:1px solid #ff3b30;background:#fff;color:#ff3b30">Reset Data</button>
     </div>
     <div style="display:flex;gap:8px;margin-top:16px">
@@ -197,7 +198,16 @@ body.dark .statusBar{background:#331715;color:#ffb4ad}
 <input id="authPass" type="password" placeholder="Password (min. 6 huruf)">
 <button type="button" onclick="doLogin()">Login</button>
 <button type="button" onclick="doRegister()" style="background:#ff3b30">Daftar Akun Baru</button>
-<button type="button" onclick="doLogout()" style="background:#f2f2f2;color:#111">Logout</button>
+<button type="button" onclick="tutupModal()" style="background:#f2f2f2;color:#111">Tutup</button>
+</div></div>
+
+
+<div class="modal" id="modalSettings"><div class="sheet">
+<h3>Pengaturan</h3>
+<p id="setInfo" style="color:#888;font-size:14px;margin-top:8px"></p>
+<button type="button" onclick="tutupModal();editProfil()">Edit Profil</button>
+<button type="button" onclick="toggleDark()">Mode Gelap / Terang</button>
+<button type="button" onclick="doLogout()" style="background:#ff3b30">Logout</button>
 <button type="button" onclick="tutupModal()" style="background:#f2f2f2;color:#111">Tutup</button>
 </div></div>
 
@@ -246,10 +256,11 @@ async function syncPost(post){if(typeof post.id!=='number')return;try{await sb('
 
 let sbClient=null, currentUser=null;
 function initAuth(){ sbClient=window.supabase.createClient(SB_URL,SB_KEY); sbClient.auth.getSession().then(async({data})=>{ currentUser=data.session?data.session.user:null; applyUser(); if(!currentUser) document.getElementById('modalAuth').classList.add('open'); }); sbClient.auth.onAuthStateChange((e,session)=>{ currentUser=session?session.user:null; applyUser(); render(); }); }
-function applyUser(){ if(currentUser){ const nama=(currentUser.user_metadata&&currentUser.user_metadata.nama)||currentUser.email.split('@')[0]; state.akunAktif=nama; if(!state.akuns.includes(nama))state.akuns.push(nama); localStorage.setItem('allpict_nama',nama);} }
+function bukaSettings(){ document.getElementById('setInfo').textContent=currentUser?('Login sebagai '+state.akunAktif+' ('+currentUser.email+')'):'Belum login'; document.getElementById('modalSettings').classList.add('open'); }
+function applyUser(){ const b=document.getElementById('btnAkun'); if(b)b.style.display=currentUser?'none':'block'; if(currentUser){ const nama=(currentUser.user_metadata&&currentUser.user_metadata.nama)||currentUser.email.split('@')[0]; state.akunAktif=nama; if(!state.akuns.includes(nama))state.akuns.push(nama); localStorage.setItem('allpict_nama',nama);} }
 async function doRegister(){ const email=authEmail.value.trim(),password=authPass.value,nama=authNama.value.trim()||email.split('@')[0]; const {error}=await sbClient.auth.signUp({email,password,options:{data:{nama}}}); alert(error?error.message:'Akun jadi! Sekarang klik Login.'); }
 async function doLogin(){ const {error}=await sbClient.auth.signInWithPassword({email:authEmail.value.trim(),password:authPass.value}); if(error)alert(error.message); else {tutupModal(); loadRemote();} }
-async function doLogout(){ await sbClient.auth.signOut(); currentUser=null; alert('Udah logout'); tutupModal(); }
+async function doLogout(){ await sbClient.auth.signOut(); currentUser=null; applyUser(); alert('Udah logout'); tutupModal(); }
 
 let tabProfil = 'foto';
 let tempImgs = [], detailIdx = -1, menuIdx = -1, tempProfilFoto = '', simpanIdx = -1;
