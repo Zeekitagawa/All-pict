@@ -612,9 +612,9 @@ function tambahAkun() {
   saveState(); bukaAkun(); render();
 }
 
-function showHome(){ document.getElementById('profileView').style.display='none'; document.getElementById('feed').style.display='block'; document.getElementById('searchBar').style.display='none'; setActive('btnHome'); render(); }
-function showSearch(){ document.getElementById('profileView').style.display='none'; document.getElementById('feed').style.display='block'; document.getElementById('searchBar').style.display='block'; setActive('btnSearch'); }
-function showProfil(){ document.getElementById('profileView').style.display='block'; document.getElementById('searchBar').style.display='none'; setActive('btnProfil'); render(); }
+function showHome(){ window.scrollTo(0,0); document.getElementById('profileView').style.display='none'; document.getElementById('feed').style.display='block'; document.getElementById('searchBar').style.display='none'; setActive('btnHome'); render(); }
+function showSearch(){ window.scrollTo(0,0); document.getElementById('profileView').style.display='none'; document.getElementById('feed').style.display='block'; document.getElementById('searchBar').style.display='block'; setActive('btnSearch'); }
+function showProfil(){ window.scrollTo(0,0); document.getElementById('profileView').style.display='block'; document.getElementById('searchBar').style.display='none'; setActive('btnProfil'); render(); }
 function setActive(id){ ['btnHome','btnSearch','btnProfil'].forEach((x) => document.getElementById(x).classList.remove('active')); document.getElementById(id).classList.add('active'); }
 function editProfil(){ document.getElementById('editNama').value = state.akunAktif; tempProfilFoto = state.fotoProfil; document.getElementById('editPreview').src = state.fotoProfil; document.getElementById('modalProfil').classList.add('open'); }
 function simpanProfil(){
